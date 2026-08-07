@@ -11,6 +11,7 @@ from pr2m_export.http_client import HttpClient
 from pr2m_export.markdown_writer import MarkdownWriter
 from pr2m_export.providers.base import BaseProvider
 from pr2m_export.providers.bitbucket_dc import BitbucketDCProvider
+from pr2m_export.providers.github import GitHubProvider
 
 
 def _parse_args() -> argparse.Namespace:
@@ -96,9 +97,6 @@ def _parse_args() -> argparse.Namespace:
 def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
     """base_url に基づいて適切なプロバイダを選択・生成する。
 
-    初期リリースでは全ての base-url に対して BitbucketDCProvider を使用する。
-    将来的に GitHub, GitHub Enterprise を URL パターンで判定する予定。
-
     Args:
         config: マージ済み設定辞書
         http_client: HTTP通信クライアント
@@ -106,6 +104,18 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
     Returns:
         選択されたプロバイダインスタンス
     """
+    base_url = config["base_url"]
+
+    if "github.com" in base_url:
+        return GitHubProvider(
+            http_client=http_client,
+            base_url="https://api.github.com",
+            repo=config["repo"],
+            state=config.get("state", "merged"),
+            pr_ids=config.get("pr_ids"),
+        )
+
+    # デフォルト: Bitbucket DC
     return BitbucketDCProvider(
         http_client=http_client,
         base_url=config["base_url"],

@@ -33,7 +33,12 @@ class HttpClient:
         if proxy:
             self._session.proxies = {"http": proxy, "https": proxy}
 
-    def get(self, url: str, params: Optional[dict] = None) -> dict:
+    def get(
+        self,
+        url: str,
+        params: Optional[dict] = None,
+        headers: Optional[dict] = None,
+    ) -> dict:
         """HTTP GETリクエストを送信し、JSONレスポンスを返す。
 
         5xx・接続エラー時は指数バックオフでリトライする。
@@ -42,6 +47,7 @@ class HttpClient:
         Args:
             url: リクエスト先URL
             params: クエリパラメータ
+            headers: 追加HTTPヘッダー（セッションヘッダーにマージ）
 
         Returns:
             JSONレスポンスをdictとして返す
@@ -51,7 +57,9 @@ class HttpClient:
         """
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._session.get(url, params=params)
+                response = self._session.get(
+                    url, params=params, headers=headers
+                )
             except (requests.ConnectionError, requests.Timeout) as exc:
                 if attempt < self._max_retries:
                     delay = 2**attempt
@@ -112,7 +120,12 @@ class HttpClient:
         print(message, file=sys.stderr)
         raise SystemExit(1)
 
-    def get_text(self, url: str, params: Optional[dict] = None) -> str:
+    def get_text(
+        self,
+        url: str,
+        params: Optional[dict] = None,
+        headers: Optional[dict] = None,
+    ) -> str:
         """HTTP GETリクエストを送信し、テキストレスポンスを返す。
 
         5xx・接続エラー時は指数バックオフでリトライする。
@@ -121,6 +134,7 @@ class HttpClient:
         Args:
             url: リクエスト先URL
             params: クエリパラメータ
+            headers: 追加HTTPヘッダー（セッションヘッダーにマージ）
 
         Returns:
             レスポンスボディをテキストとして返す
@@ -130,7 +144,9 @@ class HttpClient:
         """
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._session.get(url, params=params)
+                response = self._session.get(
+                    url, params=params, headers=headers
+                )
             except (requests.ConnectionError, requests.Timeout) as exc:
                 if attempt < self._max_retries:
                     delay = 2**attempt
@@ -164,6 +180,80 @@ class HttpClient:
 
             # 正常レスポンス
             return response.text
+
+        # ここには到達しないが、型チェッカー対策
+        self._exit_with_error(  # pragma: no cover
+            phenomenon=f"予期しないエラー - {url}",
+            cause="リトライ処理で予期しない状態が発生しました",
+            remediation="開発者に問い合わせてください",
+        )
+
+    def get_response(
+        self,
+        url: str,
+        params: Optional[dict] = None,
+        headers: Optional[dict] = None,
+    ) -> requests.Response:
+        """HTTP GETリクエストを送信し、Responseオブジェクトを返す。
+
+        GitHubProvider がレスポンスヘッダー（Link, X-RateLimit-*）を
+        直接参照するために使用する。5xx/接続エラーのリトライは実行するが、
+        4xx は呼び出し元に判断を委ねるため Response をそのまま返す。
+
+        Args:
+            url: リクエスト先URL
+            params: クエリパラメータ
+            headers: 追加HTTPヘッダー
+
+        Returns:
+            requests.Response オブジェクト
+
+        Raises:
+            SystemExit: リトライ上限到達時（5xx/接続エラー）
+        """
+        for attempt in range(self._max_retries + 1):
+            try:
+                response = self._session.get(
+                    url, params=params, headers=headers
+                )
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                if attempt < self._max_retries:
+                    delay = 2**attempt
+                    time.sleep(delay)
+                    continue
+                self._exit_with_error(
+                    phenomenon=f"接続エラー - {url}",
+                    cause=f"サーバーへの接続に失敗しました: {exc}",
+                    remediation=(
+                        "ネットワーク接続・プロキシ設定・"
+                        "サーバーの稼働状況を確認してください"
+                    ),
+                )
+
+            # 4xx: 呼び出し元に判断を委ねる（Rate Limit等）
+            if 400 <= response.status_code < 500:
+                return response
+
+            # 5xx エラー: 指数バックオフでリトライ
+            if 500 <= response.status_code < 600:
+                if attempt < self._max_retries:
+                    delay = 2**attempt
+                    time.sleep(delay)
+                    continue
+                self._exit_with_error(
+                    phenomenon=(
+                        f"{response.status_code}"
+                        f" {response.reason} - {url}"
+                    ),
+                    cause="サーバー側で内部エラーが発生しています",
+                    remediation=(
+                        "しばらく時間をおいて再実行するか、"
+                        "サーバー管理者に問い合わせてください"
+                    ),
+                )
+
+            # 正常レスポンス（2xx/3xx）
+            return response
 
         # ここには到達しないが、型チェッカー対策
         self._exit_with_error(  # pragma: no cover
