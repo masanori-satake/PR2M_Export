@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-
 # デフォルト設定値
 DEFAULTS: Dict[str, Any] = {
     "output_dir": "output",

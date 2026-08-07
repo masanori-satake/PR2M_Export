@@ -184,18 +184,12 @@ class TestGitHubProviderMapStatus:
     def test_open_state_with_merged_at_returns_open(self):
         """state='open' で merged_at がある場合も 'open' を返すこと。"""
         provider = self._make_provider()
-        assert (
-            provider._map_status("open", "2024-01-01T00:00:00Z")
-            == "open"
-        )
+        assert provider._map_status("open", "2024-01-01T00:00:00Z") == "open"
 
     def test_closed_with_merged_at_returns_merged(self):
         """state='closed' で merged_at がある場合 'merged' を返すこと。"""
         provider = self._make_provider()
-        assert (
-            provider._map_status("closed", "2024-01-01T00:00:00Z")
-            == "merged"
-        )
+        assert provider._map_status("closed", "2024-01-01T00:00:00Z") == "merged"
 
     def test_closed_without_merged_at_returns_closed(self):
         """state='closed' で merged_at=None の場合 'closed' を返すこと。"""
@@ -292,9 +286,7 @@ class TestGitHubProviderHandleRateLimit:
 
     @patch("pr2m_export.providers.github.time.sleep")
     @patch("pr2m_export.providers.github.time.time")
-    def test_outputs_message_to_stderr(
-        self, mock_time, mock_sleep, capsys
-    ):
+    def test_outputs_message_to_stderr(self, mock_time, mock_sleep, capsys):
         """待機開始時に情報メッセージを stderr に出力すること。"""
         mock_time.return_value = 1000
         response = MagicMock()
@@ -310,9 +302,7 @@ class TestGitHubProviderHandleRateLimit:
 
     @patch("pr2m_export.providers.github.time.sleep")
     @patch("pr2m_export.providers.github.time.time")
-    def test_missing_reset_header_defaults_to_zero(
-        self, mock_time, mock_sleep
-    ):
+    def test_missing_reset_header_defaults_to_zero(self, mock_time, mock_sleep):
         """X-RateLimit-Reset ヘッダーがない場合はデフォルト0を使用すること。"""
         mock_time.return_value = 1000
         response = MagicMock()
@@ -684,12 +674,7 @@ class TestGetReviewComments:
                 "created_at": "2024-01-01T00:00:00Z",
             },
         ]
-        response1.headers = {
-            "Link": (
-                '<https://api.github.com/repos/owner/repo'
-                '/pulls/5/comments?page=2>; rel="next"'
-            )
-        }
+        response1.headers = {"Link": ('<https://api.github.com/repos/owner/repo/pulls/5/comments?page=2>; rel="next"')}
 
         response2 = MagicMock()
         response2.status_code = 200
@@ -732,11 +717,7 @@ class TestGetDiff:
     def test_returns_diff_text(self):
         """差分テキストを返すこと。"""
         provider = self._make_provider()
-        provider._http_client.get_text.return_value = (
-            "diff --git a/file.py b/file.py\n"
-            "--- a/file.py\n"
-            "+++ b/file.py\n"
-        )
+        provider._http_client.get_text.return_value = "diff --git a/file.py b/file.py\n--- a/file.py\n+++ b/file.py\n"
         result = provider.get_diff(42)
         assert "diff --git" in result
 
@@ -746,9 +727,7 @@ class TestGetDiff:
         provider._http_client.get_text.return_value = ""
         provider.get_diff(99)
         call_args = provider._http_client.get_text.call_args
-        assert call_args[0][0] == (
-            "https://api.github.com/repos/owner/repo/pulls/99"
-        )
+        assert call_args[0][0] == ("https://api.github.com/repos/owner/repo/pulls/99")
 
     def test_passes_accept_header(self):
         """Accept: application/vnd.github.diff ヘッダーを付与すること。"""
@@ -756,9 +735,7 @@ class TestGetDiff:
         provider._http_client.get_text.return_value = ""
         provider.get_diff(1)
         call_args = provider._http_client.get_text.call_args
-        assert call_args[1]["headers"] == {
-            "Accept": "application/vnd.github.diff"
-        }
+        assert call_args[1]["headers"] == {"Accept": "application/vnd.github.diff"}
 
     def test_uses_get_text_not_get(self):
         """get ではなく get_text を使用すること。"""
@@ -797,9 +774,7 @@ class TestGetPullRequestDetail:
 
         provider.get_pull_request_detail(42)
 
-        provider._http_client.get.assert_called_once_with(
-            "https://api.github.com/repos/owner/repo/pulls/42"
-        )
+        provider._http_client.get.assert_called_once_with("https://api.github.com/repos/owner/repo/pulls/42")
 
     def test_returns_normalized_pr_info(self):
         """正規化されたPR情報辞書を返すこと。"""
@@ -957,9 +932,7 @@ class TestPaginate:
         response1 = MagicMock()
         response1.status_code = 200
         response1.json.return_value = [{"id": 1}, {"id": 2}]
-        response1.headers = {
-            "Link": '<https://api.github.com/repos/o/r/pulls?page=2>; rel="next"'
-        }
+        response1.headers = {"Link": '<https://api.github.com/repos/o/r/pulls?page=2>; rel="next"'}
 
         # 2ページ目のレスポンス
         response2 = MagicMock()
@@ -982,9 +955,7 @@ class TestPaginate:
         response1 = MagicMock()
         response1.status_code = 200
         response1.json.return_value = [{"id": 1}]
-        response1.headers = {
-            "Link": '<https://api.github.com/repos/o/r/pulls?page=2&per_page=100>; rel="next"'
-        }
+        response1.headers = {"Link": '<https://api.github.com/repos/o/r/pulls?page=2&per_page=100>; rel="next"'}
 
         response2 = MagicMock()
         response2.status_code = 200
@@ -1009,9 +980,7 @@ class TestPaginate:
         )
         # 2ページ目: パラメータ空（URLにパラメータが含まれている）
         assert calls[1] == (
-            (
-                "https://api.github.com/repos/o/r/pulls?page=2&per_page=100",
-            ),
+            ("https://api.github.com/repos/o/r/pulls?page=2&per_page=100",),
             {"params": {}},
         )
 
@@ -1102,9 +1071,7 @@ class TestListPullRequests:
             pr_ids=pr_ids,
         )
 
-    def _make_raw_pr(
-        self, number, state="closed", merged_at="2024-01-01T00:00:00Z"
-    ):
+    def _make_raw_pr(self, number, state="closed", merged_at="2024-01-01T00:00:00Z"):
         """テスト用の生APIレスポンス辞書を生成する。"""
         return {
             "number": number,
@@ -1220,9 +1187,7 @@ class TestListPullRequests:
         provider.list_pull_requests()
 
         call_args = provider._http_client.get_response.call_args
-        assert call_args[0][0] == (
-            "https://api.github.com/repos/owner/repo/pulls"
-        )
+        assert call_args[0][0] == ("https://api.github.com/repos/owner/repo/pulls")
 
     def test_pr_ids_fetches_individually(self):
         """pr_ids が指定されている場合、個別取得すること。"""
@@ -1247,9 +1212,7 @@ class TestListPullRequests:
         """pr_ids が指定されている場合、_paginate を使用しないこと。"""
         provider = self._make_provider(state="merged", pr_ids=[5])
 
-        provider.get_pull_request_detail = MagicMock(
-            return_value={"id": 5, "title": "PR 5", "state": "merged"}
-        )
+        provider.get_pull_request_detail = MagicMock(return_value={"id": 5, "title": "PR 5", "state": "merged"})
 
         provider.list_pull_requests()
         provider._http_client.get_response.assert_not_called()
@@ -1383,12 +1346,7 @@ class TestGetComments:
                 "created_at": "2024-01-01T00:00:00Z",
             },
         ]
-        response1.headers = {
-            "Link": (
-                '<https://api.github.com/repos/owner/repo'
-                '/issues/5/comments?page=2>; rel="next"'
-            )
-        }
+        response1.headers = {"Link": ('<https://api.github.com/repos/owner/repo/issues/5/comments?page=2>; rel="next"')}
 
         # 2ページ目
         response2 = MagicMock()
@@ -1427,9 +1385,7 @@ class TestListPullRequestsPagination:
             state=state,
         )
 
-    def _make_raw_pr(
-        self, number, state="closed", merged_at="2024-01-01T00:00:00Z"
-    ):
+    def _make_raw_pr(self, number, state="closed", merged_at="2024-01-01T00:00:00Z"):
         """テスト用の生APIレスポンス辞書を生成する。"""
         return {
             "number": number,
@@ -1453,9 +1409,7 @@ class TestListPullRequestsPagination:
             self._make_raw_pr(2, state="closed", merged_at=None),
             self._make_raw_pr(3, state="closed", merged_at="2024-01-12T00:00:00Z"),
         ]
-        response1.headers = {
-            "Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'
-        }
+        response1.headers = {"Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'}
 
         # 2ページ目: merged PR 1件 + closed PR 1件
         response2 = MagicMock()
@@ -1486,9 +1440,7 @@ class TestListPullRequestsPagination:
             self._make_raw_pr(10, state="open", merged_at=None),
             self._make_raw_pr(11, state="open", merged_at=None),
         ]
-        response1.headers = {
-            "Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'
-        }
+        response1.headers = {"Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'}
 
         # 2ページ目
         response2 = MagicMock()
@@ -1517,9 +1469,7 @@ class TestListPullRequestsPagination:
             self._make_raw_pr(20, state="closed", merged_at="2024-02-01T00:00:00Z"),
             self._make_raw_pr(21, state="closed", merged_at=None),
         ]
-        response1.headers = {
-            "Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'
-        }
+        response1.headers = {"Link": '<https://api.github.com/repos/owner/repo/pulls?page=2&per_page=100>; rel="next"'}
 
         # 2ページ目
         response2 = MagicMock()

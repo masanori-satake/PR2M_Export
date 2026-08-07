@@ -205,20 +205,13 @@ class TestGitHubEnterpriseProviderBaseUrl:
 
     def test_base_url_not_replaced_with_api_github_com(self):
         """base_url が api.github.com に置き換えられないこと。"""
-        provider = self._make_provider(
-            base_url="https://ghe.corp.example.com/api/v3"
-        )
-        assert (
-            provider._base_url
-            == "https://ghe.corp.example.com/api/v3"
-        )
+        provider = self._make_provider(base_url="https://ghe.corp.example.com/api/v3")
+        assert provider._base_url == "https://ghe.corp.example.com/api/v3"
         assert "api.github.com" not in provider._base_url
 
     def test_endpoint_url_uses_base_url(self):
         """エンドポイントURLに base_url が使用されること。"""
-        provider = self._make_provider(
-            base_url="https://ghe.corp.example.com/api/v3"
-        )
+        provider = self._make_provider(base_url="https://ghe.corp.example.com/api/v3")
         provider._http_client.get.return_value = {
             "number": 1,
             "title": "Test",
@@ -237,9 +230,7 @@ class TestGitHubEnterpriseProviderBaseUrl:
 
     def test_endpoint_url_no_double_slashes(self):
         """エンドポイントURLにダブルスラッシュが含まれないこと。"""
-        provider = self._make_provider(
-            base_url="https://ghe.corp.example.com/api/v3/"
-        )
+        provider = self._make_provider(base_url="https://ghe.corp.example.com/api/v3/")
         provider._http_client.get.return_value = {
             "number": 42,
             "title": "Test",
@@ -259,23 +250,17 @@ class TestGitHubEnterpriseProviderBaseUrl:
 
     def test_get_diff_uses_base_url(self):
         """get_diff が base_url を使用してエンドポイントを構築すること。"""
-        provider = self._make_provider(
-            base_url="https://ghe.corp.example.com/api/v3"
-        )
+        provider = self._make_provider(base_url="https://ghe.corp.example.com/api/v3")
         provider._http_client.get_text.return_value = "diff content"
 
         provider.get_diff(10)
 
         call_args = provider._http_client.get_text.call_args
-        assert call_args[0][0] == (
-            "https://ghe.corp.example.com/api/v3/repos/owner/repo/pulls/10"
-        )
+        assert call_args[0][0] == ("https://ghe.corp.example.com/api/v3/repos/owner/repo/pulls/10")
 
     def test_get_comments_uses_base_url(self):
         """get_comments が base_url を使用してエンドポイントを構築すること。"""
-        provider = self._make_provider(
-            base_url="https://ghe.corp.example.com/api/v3"
-        )
+        provider = self._make_provider(base_url="https://ghe.corp.example.com/api/v3")
         response = MagicMock()
         response.status_code = 200
         response.json.return_value = []
@@ -284,10 +269,7 @@ class TestGitHubEnterpriseProviderBaseUrl:
 
         provider.get_comments(5)
 
-        expected_url = (
-            "https://ghe.corp.example.com/api/v3"
-            "/repos/owner/repo/issues/5/comments"
-        )
+        expected_url = "https://ghe.corp.example.com/api/v3/repos/owner/repo/issues/5/comments"
         provider._http_client.get_response.assert_called_once_with(
             expected_url,
             params={"per_page": 100},

@@ -13,9 +13,13 @@ PR2M_Export/
 │   │   ├── github.py          # GitHub（一般用）プロバイダ
 │   │   └── github_enterprise.py  # GitHub Enterprise 用プロバイダ
 │   ├── markdown_writer.py     # Markdown 生成・ファイル書き出し
+│   ├── progress.py            # PR詳細取得ループの進捗表示管理
 │   └── http_client.py         # HTTP通信（プロキシ対応、リトライ、認証ヘッダー）
 ├── tests/                     # pytest テスト
 │   ├── test_cli.py
+│   ├── test_cli_properties.py
+│   ├── test_progress.py
+│   ├── test_progress_properties.py
 │   ├── test_providers/
 │   └── test_markdown_writer.py
 ├── output/                    # デフォルト出力先（生成された Markdown）
@@ -38,6 +42,7 @@ PR2M_Export/
 | `providers/github.py` | GitHub の REST API を使用したPR情報取得 |
 | `providers/github_enterprise.py` | GitHub Enterprise の REST API を使用したPR情報取得 |
 | `markdown_writer.py` | PR情報からMarkdown文字列の生成、ファイルへの書き出し |
+| `progress.py` | PR詳細取得ループの進捗表示管理 |
 | `http_client.py` | requests ベースのHTTP通信、プロキシ設定、Bearer認証、リトライロジック |
 
 ## 重要な設計制約

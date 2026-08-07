@@ -12,6 +12,8 @@ Pull Request to Markdown Exporter。Gitサービスのリポジトリから PR�
 - HTTP/HTTPS Proxy (CONNECTトンネル) 対応
 - 出力ファイルサイズ制限機能（1ファイルあたりの上限および実行全体の上限）
 - `pr2m_config.yaml` による柔軟な設定管理
+- PR詳細取得中の進捗表示（処理件数・推定残り時間の stderr 出力）
+- `--preview` オプションによるプレビューモード（1件のみ取得し stdout にMarkdown出力）
 
 ## 対象Gitサービス
 

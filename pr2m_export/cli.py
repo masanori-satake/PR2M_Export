@@ -14,7 +14,6 @@ from pr2m_export.providers.bitbucket_dc import BitbucketDCProvider
 from pr2m_export.providers.github import GitHubProvider
 from pr2m_export.providers.github_enterprise import GitHubEnterpriseProvider
 
-
 # 有効なプロバイダ名の定数
 _VALID_PROVIDERS = {"github", "github-enterprise", "bitbucket-dc"}
 
@@ -101,6 +100,12 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="プロバイダ種別（github, github-enterprise, bitbucket-dc）",
     )
+    parser.add_argument(
+        "--preview",
+        action="store_true",
+        default=False,
+        help="最初のPR情報のみ取得しプレビュー表示",
+    )
 
     return parser.parse_args()
 
@@ -133,9 +138,7 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
     return _detect_provider_by_url(base_url, config, http_client)
 
 
-def _create_provider_by_name(
-    provider_name: str, config: Dict[str, Any], http_client: HttpClient
-) -> BaseProvider:
+def _create_provider_by_name(provider_name: str, config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
     """プロバイダ名に基づいてインスタンスを生成する。
 
     Args:
@@ -152,15 +155,8 @@ def _create_provider_by_name(
     if provider_name not in _VALID_PROVIDERS:
         _error_exit(
             phenomenon="不明なプロバイダが指定されました",
-            cause=(
-                "provider に指定できる値は "
-                "github, github-enterprise, bitbucket-dc "
-                "のいずれかです"
-            ),
-            remediation=(
-                "--provider オプションまたは設定ファイルの "
-                "provider 値を修正してください"
-            ),
+            cause=("provider に指定できる値は github, github-enterprise, bitbucket-dc のいずれかです"),
+            remediation=("--provider オプションまたは設定ファイルの provider 値を修正してください"),
         )
 
     if provider_name == "github":
@@ -191,9 +187,7 @@ def _create_provider_by_name(
     )
 
 
-def _detect_provider_by_url(
-    base_url: str, config: Dict[str, Any], http_client: HttpClient
-) -> BaseProvider:
+def _detect_provider_by_url(base_url: str, config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
     """base_url パターンに基づいてプロバイダを自動判定・生成する。
 
     判定ルール:
@@ -245,14 +239,159 @@ def _error_exit(phenomenon: str, cause: str, remediation: str) -> NoReturn:
         cause: 原因の説明
         remediation: 対処方法
     """
-    message = (
-        f"[エラー] {phenomenon}\n"
-        f"  現象: {phenomenon}\n"
-        f"  原因: {cause}\n"
-        f"  対処: {remediation}"
-    )
+    message = f"[エラー] {phenomenon}\n  現象: {phenomenon}\n  原因: {cause}\n  対処: {remediation}"
     print(message, file=sys.stderr)
     sys.exit(1)
+
+
+def _run_preview(
+    provider: BaseProvider,
+    config: Dict[str, Any],
+    pr_list: List[Dict[str, Any]],
+) -> None:
+    """プレビューモードの実行。
+
+    PR一覧の最初の1件のみ詳細取得し、Markdown変換してstdoutに出力する。
+    ファイルへの書き込みは行わない。
+
+    Args:
+        provider: Gitサービスプロバイダインスタンス
+        config: マージ済み設定辞書
+        pr_list: PR一覧（list_pull_requests の結果）
+    """
+    print(
+        "プレビューモード: 最初のPR情報を取得して表示します",
+        file=sys.stderr,
+    )
+
+    if not pr_list:
+        _error_exit(
+            phenomenon="プレビュー対象のPRが存在しません",
+            cause="PR一覧の取得結果が0件です",
+            remediation="--state や --pr-id の指定を確認してください",
+        )
+
+    # 最初の1件のみ処理
+    target_pr = pr_list[0]
+    pr_id = target_pr["id"]
+
+    # PR詳細取得（エラー処理は通常モードと同一）
+    try:
+        detail = provider.get_pull_request_detail(pr_id)
+        comments = provider.get_comments(pr_id)
+        review_comments = provider.get_review_comments(pr_id)
+        diff = provider.get_diff(pr_id)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        _error_exit(
+            phenomenon=f"PR #{pr_id} の詳細情報取得に失敗しました",
+            cause=str(exc),
+            remediation="ネットワーク接続とAPI権限を確認してください",
+        )
+
+    # Markdown生成（通常モードと同一ロジック）
+    complete_pr: Dict[str, Any] = {
+        "id": detail["id"],
+        "title": detail["title"],
+        "description": detail["description"],
+        "state": detail["state"],
+        "author": detail["author"],
+        "created_date": detail["created_date"],
+        "comments": comments,
+        "review_comments": review_comments,
+        "diff": diff,
+    }
+
+    writer = MarkdownWriter()
+    repo_name = config["repo"]
+    header = f"# {repo_name} Pull Requests\n"
+    markdown = header + writer._format_pr(complete_pr)
+
+    # stdout に出力（ファイルへの書き込みは行わない）
+    print(markdown)
+
+
+def _run_normal(
+    provider: BaseProvider,
+    config: Dict[str, Any],
+    pr_list: List[Dict[str, Any]],
+) -> None:
+    """通常モード（進捗表示付き）の実行。
+
+    PR一覧の全件について詳細取得し、進捗表示を行いながら
+    MarkdownWriter でファイル出力する。
+
+    Args:
+        provider: Gitサービスプロバイダインスタンス
+        config: マージ済み設定辞書
+        pr_list: PR一覧（list_pull_requests の結果）
+    """
+    from pr2m_export.progress import ProgressDisplay
+
+    progress = ProgressDisplay(total=len(pr_list))
+    progress.start()
+
+    pull_requests: List[Dict[str, Any]] = []
+    for i, pr in enumerate(pr_list, start=1):
+        pr_id = pr["id"]
+        try:
+            detail = provider.get_pull_request_detail(pr_id)
+            comments = provider.get_comments(pr_id)
+            review_comments = provider.get_review_comments(pr_id)
+            diff = provider.get_diff(pr_id)
+        except SystemExit:
+            raise
+        except Exception as exc:
+            _error_exit(
+                phenomenon=f"PR #{pr_id} の詳細情報取得に失敗しました",
+                cause=str(exc),
+                remediation="ネットワーク接続とAPI権限を確認してください",
+            )
+
+        complete_pr: Dict[str, Any] = {
+            "id": detail["id"],
+            "title": detail["title"],
+            "description": detail["description"],
+            "state": detail["state"],
+            "author": detail["author"],
+            "created_date": detail["created_date"],
+            "comments": comments,
+            "review_comments": review_comments,
+            "diff": diff,
+        }
+        pull_requests.append(complete_pr)
+
+        progress.update(current=i, pr_id=pr_id, pr_title=detail["title"])
+
+    progress.finish()
+
+    # MarkdownWriter 生成
+    writer = MarkdownWriter(
+        output_dir=config.get("output_dir", "output"),
+        max_mb=config.get("max_mb"),
+        stop_threshold_mb=config.get("stop_threshold_mb"),
+        overwrite=config.get("overwrite", False),
+    )
+
+    # Markdown 出力
+    repo_name = config["repo"]
+    try:
+        output_files = writer.write(repo_name, pull_requests)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        _error_exit(
+            phenomenon="Markdown出力に失敗しました",
+            cause=str(exc),
+            remediation="出力先ディレクトリのアクセス権限とディスク容量を確認してください",
+        )
+
+    # 正常完了メッセージを stdout に表示
+    if output_files:
+        print(f"エクスポート完了: {len(output_files)} ファイル, {len(pull_requests)} PR")
+        for file_path in output_files:
+            print(f"  {file_path}")
 
 
 def main() -> None:
@@ -302,67 +441,13 @@ def main() -> None:
             remediation="base-url、リポジトリパス、トークンの設定を確認してください",
         )
 
-    # 7. 各PRの詳細情報を取得してデータ構造を構築
-    pull_requests: List[Dict[str, Any]] = []
-    for pr in pr_list:
-        pr_id = pr["id"]
-        try:
-            detail = provider.get_pull_request_detail(pr_id)
-            comments = provider.get_comments(pr_id)
-            review_comments = provider.get_review_comments(pr_id)
-            diff = provider.get_diff(pr_id)
-        except SystemExit:
-            raise
-        except Exception as exc:
-            _error_exit(
-                phenomenon=f"PR #{pr_id} の詳細情報取得に失敗しました",
-                cause=str(exc),
-                remediation="ネットワーク接続とAPI権限を確認してください",
-            )
+    # 6.5 プレビューモード分岐
+    is_preview = config.get("preview", False)
 
-        # 完全なPRデータ構造を構築
-        complete_pr: Dict[str, Any] = {
-            "id": detail["id"],
-            "title": detail["title"],
-            "description": detail["description"],
-            "state": detail["state"],
-            "author": detail["author"],
-            "created_date": detail["created_date"],
-            "comments": comments,
-            "review_comments": review_comments,
-            "diff": diff,
-        }
-        pull_requests.append(complete_pr)
-
-    # 8. MarkdownWriter 生成
-    writer = MarkdownWriter(
-        output_dir=config.get("output_dir", "output"),
-        max_mb=config.get("max_mb"),
-        stop_threshold_mb=config.get("stop_threshold_mb"),
-        overwrite=config.get("overwrite", False),
-    )
-
-    # 9. Markdown 出力
-    repo_name = config["repo"]
-    try:
-        output_files = writer.write(repo_name, pull_requests)
-    except SystemExit:
-        raise
-    except Exception as exc:
-        _error_exit(
-            phenomenon="Markdown出力に失敗しました",
-            cause=str(exc),
-            remediation="出力先ディレクトリのアクセス権限とディスク容量を確認してください",
-        )
-
-    # 10. 正常完了メッセージを stdout に表示
-    if output_files:
-        print(
-            f"エクスポート完了: {len(output_files)} ファイル, "
-            f"{len(pull_requests)} PR"
-        )
-        for file_path in output_files:
-            print(f"  {file_path}")
+    if is_preview:
+        _run_preview(provider, config, pr_list)
+    else:
+        _run_normal(provider, config, pr_list)
 
 
 if __name__ == "__main__":

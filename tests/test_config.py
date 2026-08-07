@@ -1,8 +1,5 @@
 """config モジュールのスモークテスト。インポートと基本機能を検証する。"""
 
-import os
-import tempfile
-
 import pytest
 
 from pr2m_export.config import DEFAULTS, REQUIRED_KEYS, load_config
@@ -87,9 +84,7 @@ class TestLoadConfig:
         """設定ファイルが正常に読み込まれることを検証する。"""
         config_file = tmp_path / "test_config.yaml"
         config_file.write_text(
-            "base_url: http://from-file.com\n"
-            "token: file-token\n"
-            "repo: projects/P/repos/R\n",
+            "base_url: http://from-file.com\ntoken: file-token\nrepo: projects/P/repos/R\n",
             encoding="utf-8",
         )
 
@@ -103,10 +98,7 @@ class TestLoadConfig:
         """CLI引数が設定ファイルの値を上書きすることを検証する。"""
         config_file = tmp_path / "test_config.yaml"
         config_file.write_text(
-            "base_url: http://from-file.com\n"
-            "token: file-token\n"
-            "repo: projects/P/repos/R\n"
-            "output_dir: file-output\n",
+            "base_url: http://from-file.com\ntoken: file-token\nrepo: projects/P/repos/R\noutput_dir: file-output\n",
             encoding="utf-8",
         )
 

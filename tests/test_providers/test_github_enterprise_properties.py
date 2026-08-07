@@ -2,11 +2,10 @@
 
 from unittest.mock import MagicMock
 
-from hypothesis import given, assume, settings
+from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from pr2m_export.providers.github_enterprise import GitHubEnterpriseProvider
-
 
 # --- Strategies ---
 
@@ -73,6 +72,4 @@ class TestEndpointUrlConstruction:
         after_scheme = called_url.split("://", 1)[1]
 
         # パス部分にダブルスラッシュが含まれないこと
-        assert "//" not in after_scheme, (
-            f"ダブルスラッシュが検出されました: {called_url}"
-        )
+        assert "//" not in after_scheme, f"ダブルスラッシュが検出されました: {called_url}"

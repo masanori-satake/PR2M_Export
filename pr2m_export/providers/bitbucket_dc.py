@@ -130,9 +130,7 @@ class BitbucketDCProvider(BaseProvider):
                     "text": comment.get("text", ""),
                     "file_path": anchor.get("path", ""),
                     "line": anchor.get("line", 0),
-                    "created_date": self._format_timestamp(
-                        comment.get("createdDate", 0)
-                    ),
+                    "created_date": self._format_timestamp(comment.get("createdDate", 0)),
                 }
             )
 
@@ -152,9 +150,7 @@ class BitbucketDCProvider(BaseProvider):
         url = f"{self._base_url}/{self._repo_path}/pull-requests/{pr_id}/diff"
         return self._http_client.get_text(url)
 
-    def _paginate(
-        self, url: str, params: Optional[dict] = None
-    ) -> list[dict[str, Any]]:
+    def _paginate(self, url: str, params: Optional[dict] = None) -> list[dict[str, Any]]:
         """ページネーションを処理して全データを取得する。
 
         isLastPage フィールドで終端判定、start パラメータで次ページを要求する。

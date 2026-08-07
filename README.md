@@ -12,6 +12,8 @@ GitサービスのリポジトリからPR（プルリクエスト）情報を取
 - YAML 設定ファイルによる柔軟な設定管理
 - Bearer トークンによる認証
 - エラー時の自動リトライ（指数バックオフ）
+- PR詳細取得中の進捗表示（処理件数・推定残り時間）
+- `--preview` オプションによるプレビューモード（最初の1件のみ取得して確認）
 
 ## 対応サービス一覧
 
@@ -102,6 +104,16 @@ python -m pr2m_export --config path/to/pr2m_config.yaml
 python -m pr2m_export --base-url https://bitbucket.example.com/rest/api/1.0 --token your-access-token --repo projects/PROJ/repos/my-repo
 ```
 
+### プレビューモード
+
+`--preview` オプションを指定すると、最初の1件のPR情報のみを取得し、生成されるMarkdownを標準出力（stdout）に表示します。ファイルへの書き込みは行われません。設定ファイルやAPI接続が正しく構成されているかを事前に確認する際に便利です。
+
+```bash
+python -m pr2m_export --preview
+```
+
+プレビュー結果は stdout に出力されるため、リダイレクトやパイプで確認できます。通常モードとは異なり、出力ディレクトリへのファイル書き込みは一切行われません。
+
 ### Gitサービスごとの実行例
 
 #### Bitbucket Data Center の場合
@@ -168,6 +180,7 @@ CLI引数で指定した値が最優先となり、設定ファイルの値を�
 | `--state` | str | MERGED | PRステータスフィルタ |
 | `--pr-id` | int（複数可） | なし | 取得対象PR番号（複数指定可） |
 | `--provider` | str | なし | プロバイダ種別 |
+| `--preview` | フラグ | False | 最初のPR情報のみ取得しプレビュー表示 |
 
 ### `--provider` の有効値
 
@@ -527,9 +540,13 @@ PR2M_Export/
 │   │   ├── github.py          # GitHub（一般用）プロバイダ
 │   │   └── github_enterprise.py  # GitHub Enterprise 用プロバイダ
 │   ├── markdown_writer.py     # Markdown 生成・ファイル書き出し
+│   ├── progress.py            # 進捗表示ロジック
 │   └── http_client.py         # HTTP通信（プロキシ対応、リトライ、認証ヘッダー）
 ├── tests/                     # pytest テスト
 │   ├── test_cli.py
+│   ├── test_cli_properties.py
+│   ├── test_progress.py
+│   ├── test_progress_properties.py
 │   ├── test_providers/
 │   └── test_markdown_writer.py
 ├── output/                    # デフォルト出力先（生成された Markdown）
@@ -552,6 +569,7 @@ PR2M_Export/
 | `providers/github.py` | GitHub の REST API を使用したPR情報取得 |
 | `providers/github_enterprise.py` | GitHub Enterprise の REST API を使用したPR情報取得 |
 | `markdown_writer.py` | PR情報からMarkdown文字列の生成、ファイルへの書き出し |
+| `progress.py` | PR詳細取得ループの進捗表示ロジック（処理件数・推定残り時間） |
 | `http_client.py` | requests ベースのHTTP通信、プロキシ設定、Bearer認証、リトライロジック |
 
 ## ライセンス

@@ -87,9 +87,7 @@ class GitHubProvider(BaseProvider):
             raise SystemExit(1)
         return stripped
 
-    def _map_status(
-        self, state: str, merged_at: Optional[str]
-    ) -> str:
+    def _map_status(self, state: str, merged_at: Optional[str]) -> str:
         """GitHub API の state/merged_at を共通ステータスに変換する。
 
         Args:
@@ -123,10 +121,7 @@ class GitHubProvider(BaseProvider):
         """
         # pr_ids が指定されている場合は個別取得
         if self._pr_ids:
-            return [
-                self.get_pull_request_detail(pr_id)
-                for pr_id in self._pr_ids
-            ]
+            return [self.get_pull_request_detail(pr_id) for pr_id in self._pr_ids]
 
         # API state パラメータを決定
         api_state = self._STATE_MAP[self._state]
@@ -147,9 +142,7 @@ class GitHubProvider(BaseProvider):
 
         return prs
 
-    def get_pull_request_detail(
-        self, pr_id: int
-    ) -> dict[str, Any]:
+    def get_pull_request_detail(self, pr_id: int) -> dict[str, Any]:
         """特定PRの詳細情報を取得する。
 
         Args:
@@ -175,9 +168,7 @@ class GitHubProvider(BaseProvider):
         raw_items = self._paginate(url)
         return [self._extract_comment(item) for item in raw_items]
 
-    def get_review_comments(
-        self, pr_id: int
-    ) -> list[dict[str, Any]]:
+    def get_review_comments(self, pr_id: int) -> list[dict[str, Any]]:
         """特定PRのレビューコメント一覧を取得する。
 
         Args:
@@ -206,9 +197,7 @@ class GitHubProvider(BaseProvider):
         headers = {"Accept": "application/vnd.github.diff"}
         return self._http_client.get_text(url, headers=headers)
 
-    def _paginate(
-        self, url: str, params: Optional[dict] = None
-    ) -> list[dict]:
+    def _paginate(self, url: str, params: Optional[dict] = None) -> list[dict]:
         """Link ヘッダーベースのページネーションで全データを取得する。
 
         Link ヘッダーの rel="next" URL で次ページを判定する。
@@ -224,9 +213,7 @@ class GitHubProvider(BaseProvider):
         next_url: Optional[str] = url
 
         while next_url:
-            response = self._http_client.get_response(
-                next_url, params=request_params
-            )
+            response = self._http_client.get_response(next_url, params=request_params)
             # Rate Limit チェック
             if response.status_code == 403:
                 if response.headers.get("X-RateLimit-Remaining") == "0":
@@ -240,9 +227,7 @@ class GitHubProvider(BaseProvider):
             request_params = {}  # 次ページURLにはパラメータが含まれている
         return all_items
 
-    def _parse_link_header(
-        self, link_header: str
-    ) -> Optional[str]:
+    def _parse_link_header(self, link_header: str) -> Optional[str]:
         """Link ヘッダーから rel="next" の URL を抽出する。
 
         Args:
@@ -256,9 +241,7 @@ class GitHubProvider(BaseProvider):
         match = re.search(r'<([^>]+)>;\s*rel="next"', link_header)
         return match.group(1) if match else None
 
-    def _handle_rate_limit(
-        self, response: requests.Response
-    ) -> None:
+    def _handle_rate_limit(self, response: requests.Response) -> None:
         """Rate Limit 検出時に待機する。
 
         X-RateLimit-Reset ヘッダーの UNIX タイムスタンプまで待機し、
@@ -267,20 +250,15 @@ class GitHubProvider(BaseProvider):
         Args:
             response: 403レスポンスオブジェクト
         """
-        reset_timestamp = int(
-            response.headers.get("X-RateLimit-Reset", "0")
-        )
+        reset_timestamp = int(response.headers.get("X-RateLimit-Reset", "0"))
         wait_seconds = max(0, reset_timestamp - int(time.time())) + 1
         print(
-            f"[情報] GitHub API Rate Limit に到達しました。"
-            f"{wait_seconds}秒間待機します...",
+            f"[情報] GitHub API Rate Limit に到達しました。{wait_seconds}秒間待機します...",
             file=sys.stderr,
         )
         time.sleep(wait_seconds)
 
-    def _extract_pr_info(
-        self, raw: dict[str, Any]
-    ) -> dict[str, Any]:
+    def _extract_pr_info(self, raw: dict[str, Any]) -> dict[str, Any]:
         """APIレスポンスからPR情報を抽出し、共通ステータス語彙に変換する。
 
         Args:
@@ -299,9 +277,7 @@ class GitHubProvider(BaseProvider):
             "created_date": raw["created_at"],
         }
 
-    def _extract_comment(
-        self, raw: dict[str, Any]
-    ) -> dict[str, Any]:
+    def _extract_comment(self, raw: dict[str, Any]) -> dict[str, Any]:
         """コメントレスポンスから正規化された辞書を生成する。
 
         Args:
@@ -317,9 +293,7 @@ class GitHubProvider(BaseProvider):
             "created_date": raw["created_at"],
         }
 
-    def _extract_review_comment(
-        self, raw: dict[str, Any]
-    ) -> dict[str, Any]:
+    def _extract_review_comment(self, raw: dict[str, Any]) -> dict[str, Any]:
         """レビューコメントレスポンスから正規化された辞書を生成する。
 
         Args:

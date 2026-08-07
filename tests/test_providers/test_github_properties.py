@@ -27,9 +27,7 @@ class TestExtractReviewCommentProperty:
         path=st.text(min_size=1),
         created_at=st.text(min_size=1),
     )
-    def test_review_comment_line_fallback(
-        self, line, original_line, login, body, path, created_at
-    ):
+    def test_review_comment_line_fallback(self, line, original_line, login, body, path, created_at):
         """任意の line/original_line 組合せでフォールバックが正しいこと。
 
         **Validates: Requirements 4.2**
@@ -92,9 +90,7 @@ class TestExtractPrInfoProperty:
         login=st.one_of(st.none(), st.text()),
         created_at=st.text(min_size=1),
     )
-    def test_extract_pr_info_always_returns_all_keys(
-        self, number, title, body, state, merged_at, login, created_at
-    ):
+    def test_extract_pr_info_always_returns_all_keys(self, number, title, body, state, merged_at, login, created_at):
         """任意の有効なPRレスポンスに対して全キーが含まれること。
 
         **Validates: Requirements 2.2**

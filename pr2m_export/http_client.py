@@ -57,9 +57,7 @@ class HttpClient:
         """
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._session.get(
-                    url, params=params, headers=headers
-                )
+                response = self._session.get(url, params=params, headers=headers)
             except (requests.ConnectionError, requests.Timeout) as exc:
                 if attempt < self._max_retries:
                     delay = 2**attempt
@@ -101,9 +99,7 @@ class HttpClient:
             remediation="開発者に問い合わせてください",
         )
 
-    def _exit_with_error(
-        self, phenomenon: str, cause: str, remediation: str
-    ) -> None:
+    def _exit_with_error(self, phenomenon: str, cause: str, remediation: str) -> None:
         """エラーメッセージを標準エラー出力に表示してプログラムを終了する。
 
         Args:
@@ -111,12 +107,7 @@ class HttpClient:
             cause: 原因の説明
             remediation: 対処方法
         """
-        message = (
-            "[エラー] HTTP通信に失敗しました\n"
-            f"  現象: {phenomenon}\n"
-            f"  原因: {cause}\n"
-            f"  対処: {remediation}"
-        )
+        message = f"[エラー] HTTP通信に失敗しました\n  現象: {phenomenon}\n  原因: {cause}\n  対処: {remediation}"
         print(message, file=sys.stderr)
         raise SystemExit(1)
 
@@ -144,9 +135,7 @@ class HttpClient:
         """
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._session.get(
-                    url, params=params, headers=headers
-                )
+                response = self._session.get(url, params=params, headers=headers)
             except (requests.ConnectionError, requests.Timeout) as exc:
                 if attempt < self._max_retries:
                     delay = 2**attempt
@@ -213,9 +202,7 @@ class HttpClient:
         """
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._session.get(
-                    url, params=params, headers=headers
-                )
+                response = self._session.get(url, params=params, headers=headers)
             except (requests.ConnectionError, requests.Timeout) as exc:
                 if attempt < self._max_retries:
                     delay = 2**attempt
@@ -224,10 +211,7 @@ class HttpClient:
                 self._exit_with_error(
                     phenomenon=f"接続エラー - {url}",
                     cause=f"サーバーへの接続に失敗しました: {exc}",
-                    remediation=(
-                        "ネットワーク接続・プロキシ設定・"
-                        "サーバーの稼働状況を確認してください"
-                    ),
+                    remediation=("ネットワーク接続・プロキシ設定・サーバーの稼働状況を確認してください"),
                 )
 
             # 4xx: 呼び出し元に判断を委ねる（Rate Limit等）
@@ -241,15 +225,9 @@ class HttpClient:
                     time.sleep(delay)
                     continue
                 self._exit_with_error(
-                    phenomenon=(
-                        f"{response.status_code}"
-                        f" {response.reason} - {url}"
-                    ),
+                    phenomenon=(f"{response.status_code} {response.reason} - {url}"),
                     cause="サーバー側で内部エラーが発生しています",
-                    remediation=(
-                        "しばらく時間をおいて再実行するか、"
-                        "サーバー管理者に問い合わせてください"
-                    ),
+                    remediation=("しばらく時間をおいて再実行するか、サーバー管理者に問い合わせてください"),
                 )
 
             # 正常レスポンス（2xx/3xx）
@@ -294,6 +272,4 @@ class HttpClient:
             403: "トークンの権限設定を確認してください",
             404: "base-url とリポジトリパスが正しいか確認してください",
         }
-        return remediations.get(
-            status_code, "リクエスト内容を確認して再実行してください"
-        )
+        return remediations.get(status_code, "リクエスト内容を確認して再実行してください")

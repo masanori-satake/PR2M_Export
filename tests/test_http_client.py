@@ -162,9 +162,7 @@ class TestHttpClientGetTextHeaders:
         custom_headers = {
             "Accept": "application/vnd.github.diff",
         }
-        client.get_text(
-            "http://example.com/api", headers=custom_headers
-        )
+        client.get_text("http://example.com/api", headers=custom_headers)
 
         mock_get.assert_called_once_with(
             "http://example.com/api",
@@ -194,13 +192,11 @@ class TestHttpClientGetResponse:
     """get_response メソッドの動作検証。"""
 
     @patch("pr2m_export.http_client.requests.Session.get")
-    def test_successful_get_response_returns_response_object(
-        self, mock_get
-    ):
+    def test_successful_get_response_returns_response_object(self, mock_get):
         """正常な 2xx で Response オブジェクトを返すことを検証する。"""
         mock_response = MagicMock()
         mock_response.status_code = 200
-        mock_response.headers = {"Link": "<url>; rel=\"next\""}
+        mock_response.headers = {"Link": '<url>; rel="next"'}
         mock_get.return_value = mock_response
 
         client = HttpClient(token="test-token")
@@ -273,9 +269,7 @@ class TestHttpClientGetResponse:
 
     @patch("pr2m_export.http_client.time.sleep")
     @patch("pr2m_export.http_client.requests.Session.get")
-    def test_connection_error_retries_then_exits(
-        self, mock_get, mock_sleep
-    ):
+    def test_connection_error_retries_then_exits(self, mock_get, mock_sleep):
         """接続エラーでリトライ後に SystemExit することを検証する。"""
         import requests as req
 
@@ -290,9 +284,7 @@ class TestHttpClientGetResponse:
 
     @patch("pr2m_export.http_client.time.sleep")
     @patch("pr2m_export.http_client.requests.Session.get")
-    def test_connection_error_recovery_on_retry(
-        self, mock_get, mock_sleep
-    ):
+    def test_connection_error_recovery_on_retry(self, mock_get, mock_sleep):
         """接続エラー後のリトライで成功した場合 Response を返す。"""
         import requests as req
 
@@ -319,9 +311,7 @@ class TestHttpClientGetResponse:
 
         client = HttpClient(token="test-token")
         custom_headers = {"Accept": "application/vnd.github.diff"}
-        client.get_response(
-            "http://example.com/api", headers=custom_headers
-        )
+        client.get_response("http://example.com/api", headers=custom_headers)
 
         mock_get.assert_called_once_with(
             "http://example.com/api",

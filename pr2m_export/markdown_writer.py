@@ -76,11 +76,7 @@ class MarkdownWriter:
         current_content = header
         total_bytes_written = 0
         max_bytes = int(self._max_mb * 1024 * 1024) if self._max_mb else None
-        stop_bytes = (
-            int(self._stop_threshold_mb * 1024 * 1024)
-            if self._stop_threshold_mb
-            else None
-        )
+        stop_bytes = int(self._stop_threshold_mb * 1024 * 1024) if self._stop_threshold_mb else None
 
         for pr in pull_requests:
             # 累計出力制限チェック（次のPR処理前に確認）
@@ -148,9 +144,7 @@ class MarkdownWriter:
         if comments:
             lines.append("### コメント\n")
             for comment in comments:
-                lines.append(
-                    f"#### {comment['author']} ({comment['created_date']})\n"
-                )
+                lines.append(f"#### {comment['author']} ({comment['created_date']})\n")
                 lines.append(comment["text"])
                 lines.append("")
 
@@ -159,10 +153,7 @@ class MarkdownWriter:
         if review_comments:
             lines.append("### レビューコメント\n")
             for rc in review_comments:
-                lines.append(
-                    f"#### {rc['file_path']}:{rc['line']} - "
-                    f"{rc['author']} ({rc['created_date']})\n"
-                )
+                lines.append(f"#### {rc['file_path']}:{rc['line']} - {rc['author']} ({rc['created_date']})\n")
                 lines.append(rc["text"])
                 lines.append("")
 
