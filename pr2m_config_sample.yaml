@@ -1,0 +1,39 @@
+# PR2M_Export 設定ファイルテンプレート
+# このファイルを pr2m_config.yaml にコピーして使用してください。
+# 設定の優先順位: CLI引数 > 設定ファイル > デフォルト値
+
+# ===== 必須項目 =====
+
+# Bitbucket Data Center REST API のベースURL
+base_url: "https://bitbucket.example.com/rest/api/1.0"
+
+# API認証用 Bearer トークン
+token: "your-access-token"
+
+# リポジトリパス（projects/{projectKey}/repos/{repoSlug} 形式）
+# 短縮形式（PROJ/repo）も使用可能
+repo: "projects/PROJ/repos/my-repo"
+
+# ===== オプション項目 =====
+
+# 出力先ディレクトリ（デフォルト: output）
+# output_dir: "output"
+
+# 1ファイルあたりの最大サイズ（MB）
+# 指定値を超えるとファイルが分割される（PR単位で分割）
+# max_mb: 10
+
+# 実行全体の累計出力上限（MB）
+# 指定値を超えるとエクスポートを停止する
+# stop_threshold_mb: 50
+
+# HTTP/HTTPSプロキシURL（CONNECTトンネル方式）
+# proxy: "http://proxy.example.com:8080"
+
+# HTTP通信の最大リトライ回数（デフォルト: 3）
+# 5xxエラーおよび接続エラー時に指数バックオフでリトライ
+# max_retries: 3
+
+# 取得対象PRのステータス（デフォルト: MERGED）
+# 使用可能な値: OPEN, MERGED, DECLINED
+# state: "MERGED"

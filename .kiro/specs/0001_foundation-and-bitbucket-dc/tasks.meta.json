@@ -1,0 +1,248 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 プロジェクト構造とパッケージ設定ファイルを作成する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056063099
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056083968
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056434483
+      }
+    ],
+    "2.1 `pr2m_export/http_client.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056065699
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056445102
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056756886
+      }
+    ],
+    "3.1 `pr2m_export/config.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056066510
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056767561
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057447502
+      }
+    ],
+    "4. Checkpoint - HTTP通信と設定管理の検証": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056068122
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057470986
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057596682
+      }
+    ],
+    "5.1 `pr2m_export/providers/base.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056068960
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057616638
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058051962
+      }
+    ],
+    "6.1 `pr2m_export/providers/bitbucket_dc.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056069720
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057618093
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058053501
+      }
+    ],
+    "7.1 `pr2m_export/markdown_writer.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056070212
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057618952
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058056372
+      }
+    ],
+    "8. Checkpoint - プロバイダとMarkdownライターの検証": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056070878
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058078077
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058280489
+      }
+    ],
+    "9.1 `pr2m_export/cli.py` を実装する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056072109
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058286759
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058646149
+      }
+    ],
+    "10.1 `pr2m_config_sample.yaml` と `__main__.py` を作成する": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056072787
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058287956
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058647328
+      }
+    ],
+    "11. Final Checkpoint - 全テスト通過の確認": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056073918
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058656429
+      },
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058877469
+      }
+    ],
+    "1. プロジェクト初期セットアップ": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056435579
+      }
+    ],
+    "2. HTTP通信モジュールの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786056757582
+      }
+    ],
+    "3. 設定管理モジュールの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786057448811
+      }
+    ],
+    "5. プロバイダ基底クラスの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058054564
+      }
+    ],
+    "6. Bitbucket Data Center プロバイダの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058055281
+      }
+    ],
+    "7. Markdown生成・出力モジュールの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058057314
+      }
+    ],
+    "9. CLIエントリポイントの実装": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058648827
+      }
+    ],
+    "10. 設定サンプルファイルの作成": [
+      {
+        "executionId": "b9130d63-0a37-44ff-9ea9-913352ac0a3b",
+        "chatSessionId": "sess_7838a761-9f4b-406c-8b45-a15af9bcaae1",
+        "timestamp": 1786058649628
+      }
+    ]
+  }
+}

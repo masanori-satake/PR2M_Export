@@ -1,0 +1,18 @@
+[project]
+name = "pr2m-export"
+version = "0.1.0"
+description = "Pull Request to Markdown Exporter — GitサービスのPR情報をMarkdown形式でエクスポートするCLIツール"
+requires-python = ">=3.8"
+
+[tool.ruff]
+target-version = "py38"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
