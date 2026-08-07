@@ -18,6 +18,9 @@ ENV/
 # pytest
 .pytest_cache/
 
+# Hypothesis
+.hypothesis/
+
 # Coverage
 htmlcov/
 .coverage

@@ -37,3 +37,14 @@ repo: "projects/PROJ/repos/my-repo"
 # 取得対象PRのステータス（デフォルト: MERGED）
 # 使用可能な値: OPEN, MERGED, DECLINED
 # state: "MERGED"
+
+# プロバイダ種別（省略時はbase_urlから自動判定）
+# 有効値: github, github-enterprise, bitbucket-dc
+# provider: "github-enterprise"
+
+# ===== GitHub Enterprise 設定例 =====
+# GitHub Enterprise を使用する場合:
+# base_url: "https://github.example.com/api/v3"
+# token: "ghp_your-github-enterprise-token"
+# repo: "owner/repo-name"
+# provider: "github-enterprise"

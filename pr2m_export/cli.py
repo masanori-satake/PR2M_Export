@@ -12,6 +12,11 @@ from pr2m_export.markdown_writer import MarkdownWriter
 from pr2m_export.providers.base import BaseProvider
 from pr2m_export.providers.bitbucket_dc import BitbucketDCProvider
 from pr2m_export.providers.github import GitHubProvider
+from pr2m_export.providers.github_enterprise import GitHubEnterpriseProvider
+
+
+# 有効なプロバイダ名の定数
+_VALID_PROVIDERS = {"github", "github-enterprise", "bitbucket-dc"}
 
 
 def _parse_args() -> argparse.Namespace:
@@ -90,12 +95,22 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="取得対象PR番号（複数可）",
     )
+    parser.add_argument(
+        "--provider",
+        type=str,
+        default=None,
+        help="プロバイダ種別（github, github-enterprise, bitbucket-dc）",
+    )
 
     return parser.parse_args()
 
 
 def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
-    """base_url に基づいて適切なプロバイダを選択・生成する。
+    """プロバイダを選択・生成する。
+
+    選択方式:
+      1. config["provider"] が指定されている場合 → 明示指定に従う
+      2. config["provider"] が未指定の場合 → base_url パターンで自動判定
 
     Args:
         config: マージ済み設定辞書
@@ -103,9 +118,97 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
 
     Returns:
         選択されたプロバイダインスタンス
+
+    Raises:
+        SystemExit: 不正なプロバイダ名が指定された場合
     """
+    provider_name = config.get("provider")
     base_url = config["base_url"]
 
+    # 明示指定がある場合
+    if provider_name is not None:
+        return _create_provider_by_name(provider_name, config, http_client)
+
+    # URL自動判定
+    return _detect_provider_by_url(base_url, config, http_client)
+
+
+def _create_provider_by_name(
+    provider_name: str, config: Dict[str, Any], http_client: HttpClient
+) -> BaseProvider:
+    """プロバイダ名に基づいてインスタンスを生成する。
+
+    Args:
+        provider_name: プロバイダ識別名
+        config: マージ済み設定辞書
+        http_client: HTTP通信クライアント
+
+    Returns:
+        生成されたプロバイダインスタンス
+
+    Raises:
+        SystemExit: 不正なプロバイダ名が指定された場合
+    """
+    if provider_name not in _VALID_PROVIDERS:
+        _error_exit(
+            phenomenon="不明なプロバイダが指定されました",
+            cause=(
+                "provider に指定できる値は "
+                "github, github-enterprise, bitbucket-dc "
+                "のいずれかです"
+            ),
+            remediation=(
+                "--provider オプションまたは設定ファイルの "
+                "provider 値を修正してください"
+            ),
+        )
+
+    if provider_name == "github":
+        return GitHubProvider(
+            http_client=http_client,
+            base_url="https://api.github.com",
+            repo=config["repo"],
+            state=config.get("state", "merged"),
+            pr_ids=config.get("pr_ids"),
+        )
+
+    if provider_name == "github-enterprise":
+        return GitHubEnterpriseProvider(
+            http_client=http_client,
+            base_url=config["base_url"],
+            repo=config["repo"],
+            state=config.get("state", "merged"),
+            pr_ids=config.get("pr_ids"),
+        )
+
+    # provider_name == "bitbucket-dc"
+    return BitbucketDCProvider(
+        http_client=http_client,
+        base_url=config["base_url"],
+        repo=config["repo"],
+        state=config.get("state", "MERGED"),
+        pr_ids=config.get("pr_ids"),
+    )
+
+
+def _detect_provider_by_url(
+    base_url: str, config: Dict[str, Any], http_client: HttpClient
+) -> BaseProvider:
+    """base_url パターンに基づいてプロバイダを自動判定・生成する。
+
+    判定ルール:
+      1. "github.com" を含む → GitHubProvider
+      2. "/api/v3" を含むが "github.com" を含まない → GitHubEnterpriseProvider
+      3. それ以外 → BitbucketDCProvider
+
+    Args:
+        base_url: APIベースURL
+        config: マージ済み設定辞書
+        http_client: HTTP通信クライアント
+
+    Returns:
+        生成されたプロバイダインスタンス
+    """
     if "github.com" in base_url:
         return GitHubProvider(
             http_client=http_client,
@@ -115,10 +218,19 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
             pr_ids=config.get("pr_ids"),
         )
 
+    if "/api/v3" in base_url:
+        return GitHubEnterpriseProvider(
+            http_client=http_client,
+            base_url=base_url,
+            repo=config["repo"],
+            state=config.get("state", "merged"),
+            pr_ids=config.get("pr_ids"),
+        )
+
     # デフォルト: Bitbucket DC
     return BitbucketDCProvider(
         http_client=http_client,
-        base_url=config["base_url"],
+        base_url=base_url,
         repo=config["repo"],
         state=config.get("state", "MERGED"),
         pr_ids=config.get("pr_ids"),

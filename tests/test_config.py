@@ -144,3 +144,85 @@ class TestLoadConfig:
         # 空ファイルはエラーにならず、CLI引数とデフォルトで動作する
         config = load_config(cli_args, config_path=str(config_file))
         assert config["base_url"] == "http://example.com"
+
+
+class TestProviderFieldHandling:
+    """provider フィールドの設定マージ動作を検証する。
+
+    Validates: Requirements 4.1, 4.2, 4.3, 4.4
+    """
+
+    def test_provider_from_cli_args(self):
+        """CLI引数の provider 値が設定辞書に含まれることを検証する。(Req 4.1)"""
+        cli_args = {
+            "base_url": "https://github.example.com/api/v3",
+            "token": "my-token",
+            "repo": "owner/repo",
+            "provider": "github-enterprise",
+        }
+        config = load_config(cli_args)
+
+        assert config["provider"] == "github-enterprise"
+
+    def test_provider_from_config_file(self, tmp_path):
+        """設定ファイルの provider フィールドが読み込まれることを検証する。(Req 4.2)"""
+        config_file = tmp_path / "test_config.yaml"
+        config_file.write_text(
+            "base_url: https://github.example.com/api/v3\n"
+            "token: file-token\n"
+            "repo: owner/repo\n"
+            "provider: github-enterprise\n",
+            encoding="utf-8",
+        )
+
+        cli_args = {}
+        config = load_config(cli_args, config_path=str(config_file))
+
+        assert config["provider"] == "github-enterprise"
+
+    def test_cli_provider_overrides_config_file(self, tmp_path):
+        """CLI引数の provider が設定ファイルの provider を上書きすることを検証する。(Req 4.3)"""
+        config_file = tmp_path / "test_config.yaml"
+        config_file.write_text(
+            "base_url: https://github.example.com/api/v3\n"
+            "token: file-token\n"
+            "repo: owner/repo\n"
+            "provider: bitbucket-dc\n",
+            encoding="utf-8",
+        )
+
+        cli_args = {"provider": "github-enterprise"}
+        config = load_config(cli_args, config_path=str(config_file))
+
+        # CLI引数 > 設定ファイル の優先順位
+        assert config["provider"] == "github-enterprise"
+
+    def test_provider_none_when_not_specified(self):
+        """provider が未指定の場合 None（キー不在）となることを検証する。(Req 4.4)"""
+        cli_args = {
+            "base_url": "http://example.com",
+            "token": "my-token",
+            "repo": "projects/P/repos/R",
+        }
+        config = load_config(cli_args)
+
+        # provider キーが設定辞書に存在しない → get で None
+        assert config.get("provider") is None
+
+    def test_provider_none_cli_does_not_override_file(self, tmp_path):
+        """CLI引数の provider が None の場合、設定ファイルの値が保持されることを検証する。"""
+        config_file = tmp_path / "test_config.yaml"
+        config_file.write_text(
+            "base_url: https://github.example.com/api/v3\n"
+            "token: file-token\n"
+            "repo: owner/repo\n"
+            "provider: github-enterprise\n",
+            encoding="utf-8",
+        )
+
+        # argparse のデフォルト動作: --provider 省略時は None
+        cli_args = {"provider": None}
+        config = load_config(cli_args, config_path=str(config_file))
+
+        # None は無視されるため、設定ファイルの値が維持される
+        assert config["provider"] == "github-enterprise"
