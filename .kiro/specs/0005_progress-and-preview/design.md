@@ -18,12 +18,12 @@ graph TD
     A[cli.py main] --> B{--preview?}
     B -->|Yes| C[Preview Flow]
     B -->|No| D[Normal Flow with Progress]
-    
+
     C --> C1[PR一覧取得]
     C1 --> C2[最初の1件のPR詳細取得]
     C2 --> C3[_format_pr でMarkdown生成]
     C3 --> C4[stdout に出力]
-    
+
     D --> D1[PR一覧取得]
     D1 --> D2[ProgressDisplay 開始]
     D2 --> D3[PR詳細取得ループ]
@@ -51,14 +51,14 @@ classDiagram
         +truncate_title(title: str, max_len: int) str
         +format_duration(seconds: int) str
     }
-    
+
     class CLI {
         +main() void
         +_parse_args() Namespace
         -_run_preview(provider, config) void
         -_run_normal(provider, config) void
     }
-    
+
     CLI --> ProgressDisplay : uses
     CLI --> MarkdownWriter : uses
 ```
@@ -83,7 +83,7 @@ class ProgressDisplay:
 
     def start(self) -> None:
         """ループ開始メッセージを出力する。
-        
+
         出力: 「対象PR: {total}件」
         """
 
@@ -94,14 +94,14 @@ class ProgressDisplay:
             current: 現在の処理済み件数（1始まり）
             pr_id: PR番号
             pr_title: PRタイトル
-        
+
         出力形式: 「[N/M] PR #<id> <title> ... 残り約X分Y秒」
         1件目のみ「残り時間計算中」を表示する。
         """
 
     def finish(self) -> None:
         """ループ完了メッセージを出力する。
-        
+
         出力: 「処理完了: X分Y秒」
         """
 
@@ -148,10 +148,10 @@ class ProgressDisplay:
 ```python
 def main() -> None:
     # ... ステップ1〜6は既存のまま ...
-    
+
     # 6.5 プレビューモード分岐
     is_preview = config.get("preview", False)
-    
+
     if is_preview:
         _run_preview(provider, config, pr_list)
     else:
@@ -168,18 +168,18 @@ def _run_preview(
         "プレビューモード: 最初のPR情報を取得して表示します",
         file=sys.stderr,
     )
-    
+
     if not pr_list:
         _error_exit(
             phenomenon="プレビュー対象のPRが存在しません",
             cause="PR一覧の取得結果が0件です",
             remediation="--state や --pr-id の指定を確認してください",
         )
-    
+
     # 最初の1件のみ処理
     target_pr = pr_list[0]
     pr_id = target_pr["id"]
-    
+
     # PR詳細取得（エラー処理は通常モードと同一）
     try:
         detail = provider.get_pull_request_detail(pr_id)
@@ -194,7 +194,7 @@ def _run_preview(
             cause=str(exc),
             remediation="ネットワーク接続とAPI権限を確認してください",
         )
-    
+
     # Markdown生成（通常モードと同一ロジック）
     complete_pr = {
         "id": detail["id"],
@@ -207,12 +207,12 @@ def _run_preview(
         "review_comments": review_comments,
         "diff": diff,
     }
-    
+
     writer = MarkdownWriter()
     repo_name = config["repo"]
     header = f"# {repo_name} Pull Requests\n"
     markdown = header + writer._format_pr(complete_pr)
-    
+
     # stdout に出力
     print(markdown)
 
@@ -224,10 +224,10 @@ def _run_normal(
 ) -> None:
     """通常モード（進捗表示付き）の実行。"""
     from pr2m_export.progress import ProgressDisplay
-    
+
     progress = ProgressDisplay(total=len(pr_list))
     progress.start()
-    
+
     pull_requests: List[Dict[str, Any]] = []
     for i, pr in enumerate(pr_list, start=1):
         pr_id = pr["id"]
@@ -244,14 +244,14 @@ def _run_normal(
                 cause=str(exc),
                 remediation="ネットワーク接続とAPI権限を確認してください",
             )
-        
-        complete_pr = { ... }  # 既存と同一
+
+        complete_pr = {...}  # 既存と同一
         pull_requests.append(complete_pr)
-        
+
         progress.update(current=i, pr_id=pr_id, pr_title=detail["title"])
-    
+
     progress.finish()
-    
+
     # ステップ8〜10は既存のまま
     ...
 ```
