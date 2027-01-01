@@ -14,6 +14,7 @@ GitサービスのリポジトリからPR（プルリクエスト）情報を取
 - エラー時の自動リトライ（指数バックオフ）
 - PR詳細取得中の進捗表示（処理件数・推定残り時間）
 - `--preview` オプションによるプレビューモード（最初の1件のみ取得して確認）
+- Open Knowledge Format (OKF) v0.3 バンドル形式での出力（`--output-format okf`、既定は従来の結合形式）
 
 ## 対応サービス一覧
 
@@ -114,6 +115,8 @@ python -m pr2m_export --preview
 
 プレビュー結果は stdout に出力されるため、リダイレクトやパイプで確認できます。通常モードとは異なり、出力ディレクトリへのファイル書き込みは一切行われません。
 
+`--output-format okf` と併用した場合は、最初のPRの OKF 概念文書（フロントマター＋本文）だけを表示します。バンドルの `index.md` はプレビューには含まれません。
+
 ### Gitサービスごとの実行例
 
 #### Bitbucket Data Center の場合
@@ -173,6 +176,7 @@ CLI引数で指定した値が最優先となり、設定ファイルの値を�
 | --- | --- | --- | --- |
 | `--config` | str | なし | 設定ファイルパス |
 | `--output-dir` | str | output | 出力先ディレクトリ |
+| `--output-format` | str | markdown | 出力形式（markdown: 従来の結合形式、okf: OKF v0.3 バンドル形式） |
 | `--max-mb` | float | なし | 1ファイルあたりの最大サイズ（MB） |
 | `--stop-threshold-mb` | float | なし | 累計出力上限（MB） |
 | `--proxy` | str | なし | プロキシURL |
@@ -235,6 +239,7 @@ PR2M_Export は YAML 形式の設定ファイル `pr2m_config.yaml` で動作パ
 | `token` | string | 必須 | - | API 認証用 Bearer トークン |
 | `repo` | string | 必須 | - | リポジトリパス |
 | `output_dir` | string | 任意 | `output` | 出力先ディレクトリ |
+| `output_format` | string | 任意 | `markdown` | 出力形式（`markdown` / `okf`） |
 | `max_mb` | number | 任意 | - | 1ファイルあたりの最大サイズ（MB） |
 | `stop_threshold_mb` | number | 任意 | - | 実行全体の累計出力上限（MB） |
 | `proxy` | string | 任意 | - | HTTP/HTTPS プロキシ URL |
@@ -280,6 +285,13 @@ state: "MERGED"
 ```
 
 ## 出力形式
+
+出力形式は2種類あり、`--output-format` オプションまたは設定ファイルの `output_format` キーで切り替えます。既定は従来形式です。
+
+| 形式 | 値 | 出力 |
+| --- | --- | --- |
+| 従来形式（既定） | `markdown` | 複数PRを結合した Markdown ファイル |
+| OKF形式 | `okf` | Open Knowledge Format (OKF) v0.3 バンドル（`index.md` + PRごとに1ファイル） |
 
 ### 出力先ディレクトリ
 
@@ -384,6 +396,27 @@ PRの説明文がここに出力されます。
 | 差分 | PRの差分情報（diff形式のコードブロック） |
 
 > **Note:** コメント・レビューコメント・差分は、該当データが存在する場合のみ出力されます。
+
+### OKF v0.3 バンドル形式
+
+`--output-format okf` を指定すると、[Open Knowledge Format (OKF) v0.3](https://raw.githubusercontent.com/open-knowledge-format/open-knowledge-format/main/SPEC.md) のバンドル形式で出力します。出力先ディレクトリ配下に専用サブディレクトリを作り、そこを束ルートとします。
+
+```bash
+python -m pr2m_export --output-format okf
+```
+
+```text
+output/
+└── {リポジトリ名}_PRs_okf/     ← 束ルート
+    ├── index.md                 ← バンドルメタデータ（okf_version: "0.3"）+ PR一覧への相対リンク
+    ├── pr-1.md                  ← PRごとの概念文書（YAMLフロントマター + 本文）
+    └── pr-2.md
+```
+
+PR概念文書のフロントマターには、`type: Pull Request`、`title`、`description`（PR説明の1行要約）、`resource`（PRのWeb URL）、`tags`（ラベル）、`sources`、`generated` と、`x-pr2m-state` などの拡張キーを書きます。OKFの `status` は知識のライフサイクルでありPR状態ではないため書かず、PR状態は `x-pr2m-state` に正規化して置きます。項目ごとの対応は [docs/okf-mapping.md](docs/okf-mapping.md) を参照してください。
+
+- `--overwrite` を指定せず同名バンドルが既にある場合は、タイムスタンプSuffix付きの別バンドルを作ります。
+- `--max-mb`（1ファイルあたり上限）は、PRごとに1ファイルのため適用しません。`--stop-threshold-mb`（累計上限）は適用し、打ち切った場合は出力済みPRだけを `index.md` に載せます。
 
 ## プロキシ設定
 
@@ -539,7 +572,8 @@ PR2M_Export/
 │   │   ├── bitbucket_dc.py    # Bitbucket Data Center 用プロバイダ
 │   │   ├── github.py          # GitHub（一般用）プロバイダ
 │   │   └── github_enterprise.py  # GitHub Enterprise 用プロバイダ
-│   ├── markdown_writer.py     # Markdown 生成・ファイル書き出し
+│   ├── markdown_writer.py     # Markdown 生成・ファイル書き出し（従来形式）
+│   ├── okf_writer.py          # OKF v0.3 バンドル生成・ファイル書き出し
 │   ├── progress.py            # 進捗表示ロジック
 │   └── http_client.py         # HTTP通信（プロキシ対応、リトライ、認証ヘッダー）
 ├── tests/                     # pytest テスト
@@ -568,7 +602,8 @@ PR2M_Export/
 | `providers/bitbucket_dc.py` | Bitbucket DC の REST API を使用したPR情報取得 |
 | `providers/github.py` | GitHub の REST API を使用したPR情報取得 |
 | `providers/github_enterprise.py` | GitHub Enterprise の REST API を使用したPR情報取得 |
-| `markdown_writer.py` | PR情報からMarkdown文字列の生成、ファイルへの書き出し |
+| `markdown_writer.py` | PR情報からMarkdown文字列の生成、ファイルへの書き出し（従来形式） |
+| `okf_writer.py` | PR情報から OKF v0.3 バンドル（index.md + PRごとの概念文書）の生成、ファイルへの書き出し |
 | `progress.py` | PR詳細取得ループの進捗表示ロジック（処理件数・推定残り時間） |
 | `http_client.py` | requests ベースのHTTP通信、プロキシ設定、Bearer認証、リトライロジック |
 

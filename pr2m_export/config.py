@@ -13,6 +13,7 @@ DEFAULTS: Dict[str, Any] = {
     "output_dir": "output",
     "max_retries": 3,
     "state": "MERGED",
+    "output_format": "markdown",
 }
 
 # 必須項目

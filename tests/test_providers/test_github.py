@@ -347,6 +347,13 @@ class TestExtractPrInfo:
             "state": "merged",
             "author": "alice",
             "created_date": "2024-01-01T00:00:00Z",
+            # OKF 出力向けの追加キー（応答に無い項目は空値）
+            "url": "",
+            "updated_date": "",
+            "merged_date": "2024-01-15T10:00:00Z",
+            "labels": [],
+            "repository": "o/r",
+            "provider": "github",
         }
 
     def test_body_null_becomes_empty_string(self):
@@ -798,6 +805,13 @@ class TestGetPullRequestDetail:
             "state": "merged",
             "author": "bob",
             "created_date": "2024-02-28T09:00:00Z",
+            # OKF 出力向けの追加キー（応答に無い項目は空値）
+            "url": "",
+            "updated_date": "",
+            "merged_date": "2024-03-01T12:00:00Z",
+            "labels": [],
+            "repository": "owner/repo",
+            "provider": "github",
         }
 
     def test_open_pr(self):

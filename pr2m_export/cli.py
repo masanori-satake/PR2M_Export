@@ -9,6 +9,7 @@ from typing import Any, Dict, List, NoReturn
 from pr2m_export.config import load_config
 from pr2m_export.http_client import HttpClient
 from pr2m_export.markdown_writer import MarkdownWriter
+from pr2m_export.okf_writer import OkfWriter
 from pr2m_export.providers.base import BaseProvider
 from pr2m_export.providers.bitbucket_dc import BitbucketDCProvider
 from pr2m_export.providers.github import GitHubProvider
@@ -16,6 +17,9 @@ from pr2m_export.providers.github_enterprise import GitHubEnterpriseProvider
 
 # 有効なプロバイダ名の定数
 _VALID_PROVIDERS = {"github", "github-enterprise", "bitbucket-dc"}
+
+# 有効な出力形式の定数（markdown: 従来の結合形式、okf: OKF v0.3 バンドル形式）
+_VALID_OUTPUT_FORMATS = {"markdown", "okf"}
 
 
 def _parse_args() -> argparse.Namespace:
@@ -56,6 +60,12 @@ def _parse_args() -> argparse.Namespace:
         type=str,
         default=None,
         help="出力先ディレクトリ",
+    )
+    parser.add_argument(
+        "--output-format",
+        type=str,
+        default=None,
+        help="出力形式（markdown, okf）",
     )
     parser.add_argument(
         "--max-mb",
@@ -231,6 +241,71 @@ def _detect_provider_by_url(base_url: str, config: Dict[str, Any], http_client: 
     )
 
 
+def _output_format(config: Dict[str, Any]) -> str:
+    """設定から出力形式を取り出し検証する。
+
+    Args:
+        config: マージ済み設定辞書
+
+    Returns:
+        正規化された出力形式（"markdown" または "okf"）
+
+    Raises:
+        SystemExit: 不正な出力形式が指定された場合
+    """
+    value = config.get("output_format", "markdown")
+    normalized = str(value).strip().lower() if value is not None else ""
+    if normalized not in _VALID_OUTPUT_FORMATS:
+        _error_exit(
+            phenomenon="不明な出力形式が指定されました",
+            cause="output_format に指定できる値は markdown, okf のいずれかです",
+            remediation="--output-format オプションまたは設定ファイルの output_format 値を修正してください",
+        )
+    return normalized
+
+
+def _provider_name(provider: BaseProvider, config: Dict[str, Any]) -> str:
+    """OKF の x-pr2m-provider に書くプロバイダ識別名を決める。"""
+    name = getattr(provider, "_provider_name", None)
+    if isinstance(name, str) and name:
+        return name
+    configured = config.get("provider")
+    if isinstance(configured, str) and configured:
+        return configured.replace("-", "_")
+    return ""
+
+
+def _complete_pr(
+    detail: Dict[str, Any],
+    comments: List[Dict[str, Any]],
+    review_comments: List[Dict[str, Any]],
+    diff: str,
+    provider: BaseProvider,
+    config: Dict[str, Any],
+) -> Dict[str, Any]:
+    """PR詳細・コメント・差分を1つの辞書にまとめる。
+
+    OKF 出力向けの追加キー（url 等）は、プロバイダが返さない場合は空値で補う。
+    """
+    return {
+        "id": detail["id"],
+        "title": detail["title"],
+        "description": detail["description"],
+        "state": detail["state"],
+        "author": detail["author"],
+        "created_date": detail["created_date"],
+        "url": detail.get("url", ""),
+        "updated_date": detail.get("updated_date", ""),
+        "merged_date": detail.get("merged_date", ""),
+        "labels": detail.get("labels", []),
+        "repository": detail.get("repository") or config.get("repo", ""),
+        "provider": detail.get("provider") or _provider_name(provider, config),
+        "comments": comments,
+        "review_comments": review_comments,
+        "diff": diff,
+    }
+
+
 def _error_exit(phenomenon: str, cause: str, remediation: str) -> NoReturn:
     """エラーメッセージを標準エラー出力に表示して終了コード1で終了する。
 
@@ -290,21 +365,21 @@ def _run_preview(
             remediation="ネットワーク接続とAPI権限を確認してください",
         )
 
-    # Markdown生成（通常モードと同一ロジック）
-    complete_pr: Dict[str, Any] = {
-        "id": detail["id"],
-        "title": detail["title"],
-        "description": detail["description"],
-        "state": detail["state"],
-        "author": detail["author"],
-        "created_date": detail["created_date"],
-        "comments": comments,
-        "review_comments": review_comments,
-        "diff": diff,
-    }
-
-    writer = MarkdownWriter()
+    complete_pr = _complete_pr(detail, comments, review_comments, diff, provider, config)
     repo_name = config["repo"]
+
+    if _output_format(config) == "okf":
+        # OKF形式のプレビューは、最初のPRの概念文書のみを表示する。
+        # バンドルの index.md はプレビューには含まれない。
+        print(
+            "OKF形式: 最初のPRの概念文書のみ表示します（index.md は含まれません）",
+            file=sys.stderr,
+        )
+        print(OkfWriter().format_pr_document(complete_pr, repo_name=repo_name))
+        return
+
+    # Markdown生成（通常モードと同一ロジック）
+    writer = MarkdownWriter()
     header = f"# {repo_name} Pull Requests\n"
     markdown = header + writer._format_pr(complete_pr)
 
@@ -349,30 +424,29 @@ def _run_normal(
                 remediation="ネットワーク接続とAPI権限を確認してください",
             )
 
-        complete_pr: Dict[str, Any] = {
-            "id": detail["id"],
-            "title": detail["title"],
-            "description": detail["description"],
-            "state": detail["state"],
-            "author": detail["author"],
-            "created_date": detail["created_date"],
-            "comments": comments,
-            "review_comments": review_comments,
-            "diff": diff,
-        }
+        complete_pr = _complete_pr(detail, comments, review_comments, diff, provider, config)
         pull_requests.append(complete_pr)
 
         progress.update(current=i, pr_id=pr_id, pr_title=detail["title"])
 
     progress.finish()
 
-    # MarkdownWriter 生成
-    writer = MarkdownWriter(
-        output_dir=config.get("output_dir", "output"),
-        max_mb=config.get("max_mb"),
-        stop_threshold_mb=config.get("stop_threshold_mb"),
-        overwrite=config.get("overwrite", False),
-    )
+    # ライター生成（出力形式で切り替え）
+    # OKF形式はPRごとに1ファイルのため、max_mb によるファイル分割は適用しない。
+    writer: Any
+    if _output_format(config) == "okf":
+        writer = OkfWriter(
+            output_dir=config.get("output_dir", "output"),
+            stop_threshold_mb=config.get("stop_threshold_mb"),
+            overwrite=config.get("overwrite", False),
+        )
+    else:
+        writer = MarkdownWriter(
+            output_dir=config.get("output_dir", "output"),
+            max_mb=config.get("max_mb"),
+            stop_threshold_mb=config.get("stop_threshold_mb"),
+            overwrite=config.get("overwrite", False),
+        )
 
     # Markdown 出力
     repo_name = config["repo"]
@@ -418,6 +492,9 @@ def main() -> None:
 
     # 3. 設定読み込み（SystemExit はそのまま伝播）
     config = load_config(args_dict, config_path=config_path)
+
+    # 3.5 出力形式の検証（API取得前に不正な指定を弾く）
+    _output_format(config)
 
     # 4. HttpClient 生成
     http_client = HttpClient(

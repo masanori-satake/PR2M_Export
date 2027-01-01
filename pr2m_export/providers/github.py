@@ -30,6 +30,9 @@ class GitHubProvider(BaseProvider):
         "closed": "closed",
     }
 
+    # OKF の x-pr2m-provider 等に使うプロバイダ識別名
+    _provider_name = "github"
+
     def __init__(
         self,
         http_client: HttpClient,
@@ -275,7 +278,28 @@ class GitHubProvider(BaseProvider):
             "state": self._map_status(raw["state"], raw.get("merged_at")),
             "author": user.get("login", ""),
             "created_date": raw["created_at"],
+            # 以下は OKF 出力向けの追加キー。従来形式の出力には影響しない。
+            "url": raw.get("html_url") or "",
+            "updated_date": raw.get("updated_at") or "",
+            "merged_date": raw.get("merged_at") or "",
+            "labels": self._extract_labels(raw.get("labels")),
+            "repository": self._repo,
+            "provider": self._provider_name,
         }
+
+    @staticmethod
+    def _extract_labels(raw_labels: Any) -> list[str]:
+        """labels 配列からラベル名の一覧を取り出す。"""
+        labels: list[str] = []
+        if isinstance(raw_labels, list):
+            for label in raw_labels:
+                if isinstance(label, dict):
+                    name = label.get("name") or ""
+                else:
+                    name = str(label or "")
+                if name:
+                    labels.append(name)
+        return labels
 
     def _extract_comment(self, raw: dict[str, Any]) -> dict[str, Any]:
         """コメントレスポンスから正規化された辞書を生成する。
