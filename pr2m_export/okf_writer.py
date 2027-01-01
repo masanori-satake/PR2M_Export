@@ -114,6 +114,8 @@ class OkfWriter:
         self._stop_threshold_mb = stop_threshold_mb
         self._overwrite = overwrite
         self._generated_at = generated_at
+        # 直近の write() で実際に収録したPR数（累計上限で打ち切った場合に全件と異なる）
+        self.exported_pr_count = 0
 
     def write(self, repo_name: str, pull_requests: list[dict[str, Any]]) -> list[str]:
         """PR情報を OKF v0.3 バンドルとして出力する。
@@ -125,6 +127,7 @@ class OkfWriter:
         Returns:
             出力されたファイルパスのリスト（index.md が先頭）
         """
+        self.exported_pr_count = 0
         if not pull_requests:
             print("PR情報が0件のため、ファイルは生成されません。")
             return []
@@ -148,6 +151,7 @@ class OkfWriter:
             self._write_text(bundle_dir / filename, document)
             total_bytes_written += len(document.encode("utf-8"))
             entries.append((filename, pr))
+            self.exported_pr_count += 1
 
         index_path = bundle_dir / "index.md"
         self._write_text(index_path, self._index_document(repo_name, entries))

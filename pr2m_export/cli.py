@@ -463,12 +463,16 @@ def _run_normal(
 
     # 正常完了メッセージを stdout に表示
     if output_files:
-        # OKF形式は index.md の分を除いた概念文書数が収録PR数になる
-        # （累計上限で打ち切った場合に取得済み全件と表示しないため）
-        if _output_format(config) == "okf":
-            exported_count = len(output_files) - 1
-        else:
-            exported_count = len(pull_requests)
+        # 累計上限で打ち切った場合に取得済み全件と表示しないよう、
+        # ライターが実際に収録したPR数を使う
+        exported_count = getattr(writer, "exported_pr_count", 0)
+        if not isinstance(exported_count, int) or exported_count <= 0:
+            # 収録件数が取れない場合のフォールバック
+            # （OKF形式は index.md の分を除いた概念文書数が収録PR数）
+            if _output_format(config) == "okf":
+                exported_count = len(output_files) - 1
+            else:
+                exported_count = len(pull_requests)
         print(f"エクスポート完了: {len(output_files)} ファイル, {exported_count} PR")
         if exported_count < len(pull_requests):
             print(f"  累計上限のため {len(pull_requests) - exported_count} PR は未収録です")

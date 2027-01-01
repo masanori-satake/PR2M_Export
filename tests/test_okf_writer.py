@@ -214,6 +214,23 @@ class TestWriteBundle:
         assert names == ["index.md", "pr-42.md", "pr-42-2.md"]
 
 
+class TestLegacyTruncationCount:
+    def test_markdown_writer_reports_exported_count_when_truncated(self, tmp_path):
+        """累計上限で打ち切った場合、収録したPR数だけを数えること。"""
+        writer = MarkdownWriter(
+            output_dir=str(tmp_path),
+            max_mb=0.000001,
+            stop_threshold_mb=0.000001,
+            overwrite=True,
+        )
+        output_files = writer.write("owner/repo", [make_pr(), make_pr(id=43, title="Second")])
+        assert writer.exported_pr_count == 1
+        assert len(output_files) == 1
+        content = Path(output_files[0]).read_text(encoding="utf-8")
+        assert "PR #42" in content
+        assert "PR #43" not in content
+
+
 class TestLegacyFormatUnchanged:
     def test_legacy_output_has_no_frontmatter_and_no_new_keys(self, tmp_path):
         """追加キーを持つPRでも従来形式の出力は従来どおりであること。"""
@@ -379,7 +396,7 @@ class TestCliOkf:
         assert "okf_version" not in captured.out
         assert "index.md は含まれません" in captured.err
 
-    def _run_normal_quiet(self, config):
+    def _run_normal_quiet(self, config, pr_ids=None):
         """進捗表示を差し替えて _run_normal を実行する（既存テストと同じ方式）。"""
         import io
         from unittest.mock import patch
@@ -393,7 +410,7 @@ class TestCliOkf:
             original_init(self_pd, total, stream=io.StringIO())
 
         with patch.object(ProgressDisplay, "__init__", patched_init):
-            _run_normal(self._mock_provider(), config, [{"id": 42}])
+            _run_normal(self._mock_provider(), config, [{"id": pr_id} for pr_id in (pr_ids or [42])])
 
     def test_run_normal_okf_writes_bundle(self, tmp_path, capsys):
         config = {
@@ -418,22 +435,23 @@ class TestCliOkf:
             "overwrite": True,
             "stop_threshold_mb": 0.000001,
         }
-        # _run_normal_quiet は1件用のため、ここでは2件で直接実行する
-        import io
-        from unittest.mock import patch
-
-        from pr2m_export.cli import _run_normal
-        from pr2m_export.progress import ProgressDisplay
-
-        original_init = ProgressDisplay.__init__
-
-        def patched_init(self_pd, total, stream=None):
-            original_init(self_pd, total, stream=io.StringIO())
-
-        with patch.object(ProgressDisplay, "__init__", patched_init):
-            _run_normal(self._mock_provider(), config, [{"id": 42}, {"id": 43}])
+        self._run_normal_quiet(config, pr_ids=[42, 43])
         captured = capsys.readouterr()
         assert "エクスポート完了: 2 ファイル, 1 PR" in captured.out
+        assert "1 PR は未収録です" in captured.out
+
+    def test_run_normal_markdown_truncation_reports_exported_count(self, tmp_path, capsys):
+        """従来形式でも打ち切り時は収録されたPR数だけを表示すること。"""
+        config = {
+            "repo": "owner/repo",
+            "output_dir": str(tmp_path),
+            "overwrite": True,
+            "max_mb": 0.000001,
+            "stop_threshold_mb": 0.000001,
+        }
+        self._run_normal_quiet(config, pr_ids=[42, 43])
+        captured = capsys.readouterr()
+        assert "エクスポート完了: 1 ファイル, 1 PR" in captured.out
         assert "1 PR は未収録です" in captured.out
 
     def test_run_normal_default_writes_legacy_file(self, tmp_path, capsys):
