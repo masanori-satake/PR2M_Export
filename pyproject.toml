@@ -1,6 +1,6 @@
 [project]
 name = "pr2m-export"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pull Request to Markdown Exporter — GitサービスのPR情報をMarkdown形式でエクスポートするCLIツール"
 requires-python = ">=3.8"
 

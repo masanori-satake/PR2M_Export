@@ -326,9 +326,9 @@ class BitbucketDCProvider(BaseProvider):
 ```python
 # レスポンス構造
 {
-    "values": [...],       # データ配列
-    "isLastPage": false,   # 最終ページフラグ
-    "nextPageStart": 25    # 次ページの start 値
+    "values": [...],  # データ配列
+    "isLastPage": false,  # 最終ページフラグ
+    "nextPageStart": 25,  # 次ページの start 値
 }
 ```
 
@@ -513,29 +513,29 @@ if __name__ == "__main__":
 ```python
 # プロバイダが返すPR情報の辞書構造
 PullRequestData = {
-    "id": int,                    # PR番号
-    "title": str,                 # PRタイトル
-    "description": str,           # PR説明（本文）
-    "state": str,                 # ステータス（OPEN, MERGED, DECLINED）
-    "author": str,                # 作成者の表示名
-    "created_date": str,          # 作成日（ISO 8601形式）
-    "comments": [                 # PRコメントリスト
+    "id": int,  # PR番号
+    "title": str,  # PRタイトル
+    "description": str,  # PR説明（本文）
+    "state": str,  # ステータス（OPEN, MERGED, DECLINED）
+    "author": str,  # 作成者の表示名
+    "created_date": str,  # 作成日（ISO 8601形式）
+    "comments": [  # PRコメントリスト
         {
-            "author": str,        # コメント投稿者
-            "text": str,          # コメント本文
+            "author": str,  # コメント投稿者
+            "text": str,  # コメント本文
             "created_date": str,  # 投稿日
         }
     ],
-    "review_comments": [          # レビューコメントリスト
+    "review_comments": [  # レビューコメントリスト
         {
-            "author": str,        # コメント投稿者
-            "text": str,          # コメント本文
-            "file_path": str,     # 対象ファイルパス
-            "line": int,          # 対象行番号
+            "author": str,  # コメント投稿者
+            "text": str,  # コメント本文
+            "file_path": str,  # 対象ファイルパス
+            "line": int,  # 対象行番号
             "created_date": str,  # 投稿日
         }
     ],
-    "diff": str,                  # 差分情報（unified diff形式）
+    "diff": str,  # 差分情報（unified diff形式）
 }
 ```
 
@@ -544,17 +544,17 @@ PullRequestData = {
 ```python
 # load_config が返す設定辞書
 Config = {
-    "base_url": str,                         # APIベースURL（必須）
-    "token": str,                            # Bearerトークン（必須）
-    "repo": str,                             # リポジトリパス（必須）
-    "output_dir": str,                       # 出力先ディレクトリ
-    "max_mb": Optional[float],               # 1ファイルあたりの最大サイズ
-    "stop_threshold_mb": Optional[float],    # 累計出力上限
-    "proxy": Optional[str],                  # プロキシURL
-    "overwrite": bool,                       # 上書きフラグ
-    "max_retries": int,                      # 最大リトライ回数
-    "state": str,                            # PRステータスフィルタ
-    "pr_ids": Optional[list[int]],           # 取得対象PR番号リスト
+    "base_url": str,  # APIベースURL（必須）
+    "token": str,  # Bearerトークン（必須）
+    "repo": str,  # リポジトリパス（必須）
+    "output_dir": str,  # 出力先ディレクトリ
+    "max_mb": Optional[float],  # 1ファイルあたりの最大サイズ
+    "stop_threshold_mb": Optional[float],  # 累計出力上限
+    "proxy": Optional[str],  # プロキシURL
+    "overwrite": bool,  # 上書きフラグ
+    "max_retries": int,  # 最大リトライ回数
+    "state": str,  # PRステータスフィルタ
+    "pr_ids": Optional[list[int]],  # 取得対象PR番号リスト
 }
 ```
 

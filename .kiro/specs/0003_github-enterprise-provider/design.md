@@ -190,9 +190,7 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
     return _detect_provider_by_url(base_url, config, http_client)
 
 
-def _create_provider_by_name(
-    provider_name: str, config: Dict[str, Any], http_client: HttpClient
-) -> BaseProvider:
+def _create_provider_by_name(provider_name: str, config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
     """プロバイダ名に基づいてインスタンスを生成する。
 
     Args:
@@ -209,14 +207,8 @@ def _create_provider_by_name(
     if provider_name not in _VALID_PROVIDERS:
         _error_exit(
             phenomenon="不明なプロバイダが指定されました",
-            cause=(
-                "provider に指定できる値は "
-                "github, github-enterprise, bitbucket-dc のいずれかです"
-            ),
-            remediation=(
-                "--provider オプションまたは設定ファイルの "
-                "provider 値を修正してください"
-            ),
+            cause=("provider に指定できる値は github, github-enterprise, bitbucket-dc のいずれかです"),
+            remediation=("--provider オプションまたは設定ファイルの provider 値を修正してください"),
         )
 
     if provider_name == "github":
@@ -247,9 +239,7 @@ def _create_provider_by_name(
     )
 
 
-def _detect_provider_by_url(
-    base_url: str, config: Dict[str, Any], http_client: HttpClient
-) -> BaseProvider:
+def _detect_provider_by_url(base_url: str, config: Dict[str, Any], http_client: HttpClient) -> BaseProvider:
     """base_url パターンに基づいてプロバイダを自動判定・生成する。
 
     判定ルール:

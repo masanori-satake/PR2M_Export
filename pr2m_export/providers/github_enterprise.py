@@ -16,6 +16,9 @@ class GitHubEnterpriseProvider(GitHubProvider):
     ベースURLが https://{hostname}/api/v3 形式となる。
     """
 
+    # OKF の x-pr2m-provider 等に使うプロバイダ識別名
+    _provider_name = "github_enterprise"
+
     def __init__(
         self,
         http_client: HttpClient,

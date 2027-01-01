@@ -16,6 +16,9 @@ class BitbucketDCProvider(BaseProvider):
     ページネーション、ステータスフィルタ、PR ID 指定に対応する。
     """
 
+    # OKF の x-pr2m-provider 等に使うプロバイダ識別名
+    _provider_name = "bitbucket_dc"
+
     def __init__(
         self,
         http_client: HttpClient,
@@ -213,14 +216,58 @@ class BitbucketDCProvider(BaseProvider):
         Returns:
             正規化されたPR情報辞書
         """
+        author = (raw.get("author") or {}).get("user") or {}
+        state = raw.get("state", "")
         return {
             "id": raw.get("id", 0),
             "title": raw.get("title", ""),
             "description": raw.get("description") or "",
-            "state": raw.get("state", ""),
-            "author": raw.get("author", {}).get("user", {}).get("displayName", ""),
+            "state": state,
+            "author": author.get("displayName", ""),
             "created_date": self._format_timestamp(raw.get("createdDate", 0)),
+            # 以下は OKF 出力向けの追加キー。従来形式の出力には影響しない。
+            # Bitbucket DC にはラベル相当の項目が無いため、応答に含まれる場合のみ拾う。
+            "url": self._extract_url(raw.get("links")),
+            "updated_date": self._format_timestamp(raw.get("updatedDate", 0)),
+            # closedDate はマージ時・却下時の両方で入るため、MERGED の場合のみマージ日時とする
+            "merged_date": (self._format_timestamp(raw.get("closedDate", 0)) if str(state).upper() == "MERGED" else ""),
+            "labels": self._extract_labels(raw.get("labels")),
+            "repository": self._repo_path,
+            "provider": self._provider_name,
         }
+
+    @staticmethod
+    def _extract_url(links: Any) -> str:
+        """links からPRのWeb URLを取り出す。
+
+        Bitbucket DC は links.self[0].href、Bitbucket Cloud 形式は
+        links.html.href に入るため、両方に対応する。取れない場合は空文字列。
+        """
+        if not isinstance(links, dict):
+            return ""
+        for key in ("html", "self"):
+            value = links.get(key)
+            if isinstance(value, dict) and value.get("href"):
+                return str(value["href"])
+            if isinstance(value, list):
+                for item in value:
+                    if isinstance(item, dict) and item.get("href"):
+                        return str(item["href"])
+        return ""
+
+    @staticmethod
+    def _extract_labels(raw_labels: Any) -> list[str]:
+        """labels 配列からラベル名の一覧を取り出す（応答に含まれる場合のみ）。"""
+        labels: list[str] = []
+        if isinstance(raw_labels, list):
+            for label in raw_labels:
+                if isinstance(label, dict):
+                    name = label.get("name") or ""
+                else:
+                    name = str(label or "")
+                if name:
+                    labels.append(name)
+        return labels
 
     def _extract_comment(self, comment: dict[str, Any]) -> dict[str, Any]:
         """コメントデータを正規化する。

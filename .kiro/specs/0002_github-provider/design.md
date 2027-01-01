@@ -72,9 +72,9 @@ class GitHubProvider(BaseProvider):
 
     # ステータスマッピング定数
     _STATE_MAP = {
-        "merged": "closed",   # API には state=closed で問い合わせ、merged_at で判定
+        "merged": "closed",  # API には state=closed で問い合わせ、merged_at で判定
         "open": "open",
-        "closed": "closed",   # API には state=closed で問い合わせ、merged_at==null で判定
+        "closed": "closed",  # API には state=closed で問い合わせ、merged_at==null で判定
     }
 
     def __init__(
@@ -259,8 +259,7 @@ def _handle_rate_limit(self, response: requests.Response) -> None:
     reset_timestamp = int(response.headers.get("X-RateLimit-Reset", "0"))
     wait_seconds = max(0, reset_timestamp - int(time.time())) + 1
     print(
-        f"[情報] GitHub API Rate Limit に到達しました。"
-        f"{wait_seconds}秒間待機します...",
+        f"[情報] GitHub API Rate Limit に到達しました。{wait_seconds}秒間待機します...",
         file=sys.stderr,
     )
     time.sleep(wait_seconds)
@@ -295,9 +294,7 @@ def _validate_repo(self, repo: str) -> str:
 **変更内容:**
 
 ```python
-def get(
-    self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None
-) -> dict:
+def get(self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
     """HTTP GETリクエストを送信し、JSONレスポンスを返す。
 
     Args:
@@ -318,9 +315,7 @@ def get(
         return response.json()
 
 
-def get_text(
-    self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None
-) -> str:
+def get_text(self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None) -> str:
     """HTTP GETリクエストを送信し、テキストレスポンスを返す。
 
     Args:
@@ -344,9 +339,7 @@ def get_text(
 **追加メソッド（Rate Limit対応用）:**
 
 ```python
-def get_response(
-    self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None
-) -> requests.Response:
+def get_response(self, url: str, params: Optional[dict] = None, headers: Optional[dict] = None) -> requests.Response:
     """HTTP GETリクエストを送信し、Responseオブジェクトを返す。
 
     GitHubProvider がレスポンスヘッダー（Link, X-RateLimit-*）を
@@ -415,28 +408,28 @@ def _select_provider(config: Dict[str, Any], http_client: HttpClient) -> BasePro
 ```python
 # PR情報（list_pull_requests / get_pull_request_detail が返す辞書）
 GitHubPRData = {
-    "id": int,                    # PR番号（number フィールド）
-    "title": str,                 # PRタイトル
-    "description": str,           # PR説明（body フィールド、null → ""）
-    "state": str,                 # 共通ステータス（"open", "merged", "closed"）
-    "author": str,                # 作成者（user.login）
-    "created_date": str,          # 作成日（created_at、ISO 8601形式）
+    "id": int,  # PR番号（number フィールド）
+    "title": str,  # PRタイトル
+    "description": str,  # PR説明（body フィールド、null → ""）
+    "state": str,  # 共通ステータス（"open", "merged", "closed"）
+    "author": str,  # 作成者（user.login）
+    "created_date": str,  # 作成日（created_at、ISO 8601形式）
 }
 
 # コメント情報（get_comments が返す辞書）
 GitHubCommentData = {
-    "author": str,                # コメント投稿者（user.login）
-    "text": str,                  # コメント本文（body）
-    "created_date": str,          # 投稿日（created_at）
+    "author": str,  # コメント投稿者（user.login）
+    "text": str,  # コメント本文（body）
+    "created_date": str,  # 投稿日（created_at）
 }
 
 # レビューコメント情報（get_review_comments が返す辞書）
 GitHubReviewCommentData = {
-    "author": str,                # コメント投稿者（user.login）
-    "text": str,                  # コメント本文（body）
-    "file_path": str,             # 対象ファイルパス（path）
-    "line": int,                  # 対象行番号（line ?? original_line ?? 0）
-    "created_date": str,          # 投稿日（created_at）
+    "author": str,  # コメント投稿者（user.login）
+    "text": str,  # コメント本文（body）
+    "file_path": str,  # 対象ファイルパス（path）
+    "line": int,  # 対象行番号（line ?? original_line ?? 0）
+    "created_date": str,  # 投稿日（created_at）
 }
 ```
 

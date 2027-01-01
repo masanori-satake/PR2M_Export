@@ -33,6 +33,8 @@ class MarkdownWriter:
         self._stop_threshold_mb = stop_threshold_mb
         self._overwrite = overwrite
         self._suffix: Optional[str] = None
+        # 直近の write() で実際に収録したPR数（累計上限で打ち切った場合に全件と異なる）
+        self.exported_pr_count = 0
 
     def write(self, repo_name: str, pull_requests: list[dict[str, Any]]) -> list[str]:
         """PR情報をMarkdownファイルとして出力する。
@@ -44,6 +46,7 @@ class MarkdownWriter:
         Returns:
             出力されたファイルパスのリスト
         """
+        self.exported_pr_count = 0
         if not pull_requests:
             print("PR情報が0件のため、ファイルは生成されません。")
             return []
@@ -98,6 +101,8 @@ class MarkdownWriter:
 
                     # 累計出力制限の再チェック
                     if stop_bytes is not None and total_bytes_written >= stop_bytes:
+                        # 書き出し済み内容を末尾で二重に書かないようリセットする
+                        current_content = header
                         break
 
                     # 次のファイルへ
@@ -105,6 +110,7 @@ class MarkdownWriter:
                     current_content = header
 
             current_content += pr_markdown
+            self.exported_pr_count += 1
 
         # 残りの内容を書き出し
         if current_content != header:

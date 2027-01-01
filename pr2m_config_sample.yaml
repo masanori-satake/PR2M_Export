@@ -19,6 +19,11 @@ repo: "projects/PROJ/repos/my-repo"
 # 出力先ディレクトリ（デフォルト: output）
 # output_dir: "output"
 
+# 出力形式（デフォルト: markdown）
+# markdown: 複数PRを結合した従来形式
+# okf: Open Knowledge Format (OKF) v0.3 バンドル形式（index.md + PRごとに1ファイル）
+# output_format: "markdown"
+
 # 1ファイルあたりの最大サイズ（MB）
 # 指定値を超えるとファイルが分割される（PR単位で分割）
 # max_mb: 10
