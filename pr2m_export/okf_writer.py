@@ -32,6 +32,36 @@ _RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([Tt]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([
 
 _DESCRIPTION_MAX_LENGTH = 200
 
+# YAML 1.2 コアスキーマで文字列以外（null / bool / int / float）に解決される表記。
+# PyYAML（YAML 1.1系の型判定）では引用符なしで出るもの（例: "08", "1e3", "0o17"）が
+# あるため、OKFのYAML 1.2読取側で型が変わらないよう明示的に引用する。
+_YAML12_NON_STRING_RE = re.compile(
+    r"^(?:"
+    r"~|null|Null|NULL"
+    r"|true|True|TRUE|false|False|FALSE"
+    r"|[-+]?[0-9]+"
+    r"|0o[0-7]+"
+    r"|0x[0-9a-fA-F]+"
+    r"|[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+|[0-9]+)(?:[eE][-+]?[0-9]+)"
+    r"|[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)"
+    r"|[-+]?\.(?:inf|Inf|INF)"
+    r"|\.(?:nan|NaN|NAN)"
+    r")$"
+)
+
+
+class _OkfYamlDumper(yaml.SafeDumper):
+    """フロントマター用YAMLダンパー。文字列の型がYAML 1.2でも保たれるようにする。"""
+
+
+def _represent_str(dumper: yaml.SafeDumper, data: str) -> yaml.Node:
+    """文字列を表現する。YAML 1.2で数値等になる表記には引用符を付ける。"""
+    style = "'" if _YAML12_NON_STRING_RE.match(data) else None
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data, style=style)
+
+
+_OkfYamlDumper.add_representer(str, _represent_str)
+
 
 def normalize_state(state: Any) -> str:
     """PR状態を共通語彙（open / merged / closed / declined）に正規化する。
@@ -273,8 +303,9 @@ class OkfWriter:
     @staticmethod
     def _dump_frontmatter(frontmatter: dict[str, Any]) -> str:
         """フロントマター辞書を YAML ブロック文字列にする。"""
-        dumped = yaml.safe_dump(
+        dumped = yaml.dump(
             frontmatter,
+            Dumper=_OkfYamlDumper,
             allow_unicode=True,
             sort_keys=False,
             default_flow_style=False,

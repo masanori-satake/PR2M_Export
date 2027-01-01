@@ -127,6 +127,21 @@ class TestFormatPrDocument:
         assert "last_modified" not in frontmatter["sources"][0]
         assert frontmatter["x-pr2m-updated-at"] == "2024/01/15"
 
+    def test_yaml12_numeric_like_strings_stay_strings(self):
+        """YAML 1.2で数値になる文字列（"08" 等）に引用符が付き型が保たれること。"""
+        pr = make_pr(title="08", labels=["08", "1e3", "0o17"])
+        document = OkfWriter(generated_at=GENERATED_AT).format_pr_document(pr)
+        assert "title: '08'" in document
+        assert "- '08'" in document
+        assert "- '1e3'" in document
+        assert "- '0o17'" in document
+        # 数値型の項目は引用符なしのまま
+        assert "x-pr2m-number: 42" in document
+        frontmatter, _ = parse_frontmatter(document)
+        assert frontmatter["title"] == "08"
+        assert frontmatter["tags"] == ["08", "1e3", "0o17"]
+        assert frontmatter["x-pr2m-number"] == 42
+
     def test_body_reuses_legacy_format_with_normalized_state(self):
         document = OkfWriter(generated_at=GENERATED_AT).format_pr_document(make_pr())
         _, body = parse_frontmatter(document)
@@ -393,6 +408,33 @@ class TestCliOkf:
         bundle = tmp_path / "owner_repo_PRs_okf"
         assert (bundle / "index.md").exists()
         assert (bundle / "pr-42.md").exists()
+
+    def test_run_normal_okf_truncation_reports_exported_count(self, tmp_path, capsys):
+        """累計上限で打ち切った場合、収録されたPR数だけを表示すること。"""
+        config = {
+            "repo": "owner/repo",
+            "output_dir": str(tmp_path),
+            "output_format": "okf",
+            "overwrite": True,
+            "stop_threshold_mb": 0.000001,
+        }
+        # _run_normal_quiet は1件用のため、ここでは2件で直接実行する
+        import io
+        from unittest.mock import patch
+
+        from pr2m_export.cli import _run_normal
+        from pr2m_export.progress import ProgressDisplay
+
+        original_init = ProgressDisplay.__init__
+
+        def patched_init(self_pd, total, stream=None):
+            original_init(self_pd, total, stream=io.StringIO())
+
+        with patch.object(ProgressDisplay, "__init__", patched_init):
+            _run_normal(self._mock_provider(), config, [{"id": 42}, {"id": 43}])
+        captured = capsys.readouterr()
+        assert "エクスポート完了: 2 ファイル, 1 PR" in captured.out
+        assert "1 PR は未収録です" in captured.out
 
     def test_run_normal_default_writes_legacy_file(self, tmp_path, capsys):
         config = {"repo": "owner/repo", "output_dir": str(tmp_path), "overwrite": True}

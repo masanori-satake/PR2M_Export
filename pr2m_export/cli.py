@@ -463,7 +463,15 @@ def _run_normal(
 
     # 正常完了メッセージを stdout に表示
     if output_files:
-        print(f"エクスポート完了: {len(output_files)} ファイル, {len(pull_requests)} PR")
+        # OKF形式は index.md の分を除いた概念文書数が収録PR数になる
+        # （累計上限で打ち切った場合に取得済み全件と表示しないため）
+        if _output_format(config) == "okf":
+            exported_count = len(output_files) - 1
+        else:
+            exported_count = len(pull_requests)
+        print(f"エクスポート完了: {len(output_files)} ファイル, {exported_count} PR")
+        if exported_count < len(pull_requests):
+            print(f"  累計上限のため {len(pull_requests) - exported_count} PR は未収録です")
         for file_path in output_files:
             print(f"  {file_path}")
 
